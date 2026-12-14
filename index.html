@@ -198,6 +198,7 @@ tr:last-child td{border-bottom:0}
 .e{color:#c0213b;margin:0;min-height:1em}
 .login{max-width:440px}
 .rwb{font-weight:800}
+.head p.hl{display:inline-block;background:linear-gradient(90deg,#c9a13b,#e2c26a);color:#3e0a16;font-weight:700;padding:8px 18px;border-radius:999px;box-shadow:0 6px 18px rgba(201,161,59,.35)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -215,8 +216,8 @@ tr:last-child td{border-bottom:0}
  <div class="hero">
   <div>
    <h1 data-t="h1">সঠিক পথে ব্যবসা, একসাথে এগিয়ে যাওয়া</h1>
-   <p class="l" data-t="lead">RIGHTWAY CLUB উদ্যোক্তা, ব্যবসায়ী ও পেশাজীবীদের একটি নেটওয়ার্ক। এখানে আমরা অভিজ্ঞতা ভাগ করি, নতুন সম্পর্ক তৈরি করি এবং সৎ ও টেকসই উপায়ে ব্যবসা বাড়াতে একে অপরকে সাহায্য করি।</p>
-   <div class="row"><a class="btn" href="#membership" data-t="apply">সদস্য হতে আবেদন করুন</a><a class="btn o" href="#events" data-t="upev">আসন্ন ইভেন্ট</a></div>
+   <p class="l" data-t="lead">RIGHTWAY CLUB উদ্যোক্তা, ব্যবসায়ী ও পেশাজীবীদের একটি নেটওয়ার্ক। এখানে আমরা অভিজ্ঞতা শেয়ার করি, নতুন সম্পর্ক তৈরি করি এবং সৎ ও টেকসই উপায়ে ব্যবসা বাড়াতে একে অপরকে সাহায্য করি।</p>
+   <div class="row"><a class="btn" href="#events" data-t="upev">আসন্ন ইভেন্ট</a></div>
   </div>
   <svg class="art" viewBox="0 0 640 460" role="img" aria-label="Road leading to a city skyline with a maroon RIGHT signpost">
    <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f1e6"/><stop offset="1" stop-color="#f3e3c4"/></linearGradient><linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a47"/><stop offset="1" stop-color="#1a1a19"/></linearGradient></defs>
@@ -236,7 +237,7 @@ tr:last-child td{border-bottom:0}
    <g transform="translate(212 330) scale(.8)"><circle cx="0" cy="-60" r="12" fill="#2e2e2c"/><path d="M-14 -44 L14 -44 L12 0 L-12 0Z" fill="#2e2e2c"/><rect x="-10" y="0" width="8" height="40" fill="#2e2e2c"/><rect x="2" y="0" width="8" height="40" fill="#2e2e2c"/></g>
   </svg>
  </div>
- <div class="stats" id="stats"></div>
+ 
 </div></header>
 
 <section id="about" class="band con"><div class="wrap">
@@ -248,11 +249,11 @@ tr:last-child td{border-bottom:0}
   </div>
   <div class="vals" id="vals"></div>
  </div>
- <div class="com"><h3 data-t="comm">পরিচালনা কমিটি</h3><div class="cm" id="comm"></div></div>
+ <div class="com"><h3 data-t="comm">এক্সিকিউটিভ কমিটি</h3><div class="cm" id="comm"></div></div>
 </div></section>
 
 <section id="membership" class="band"><div class="wrap">
- <div class="head"><h2 data-t="memb">মেম্বারশিপ</h2><p data-t="membp">ক্লাবে যোগ দিলে আপনি যা পাবেন।</p></div>
+ <div class="head"><h2 data-t="membh">মেম্বারশিপ বেনিফিটস</h2><p class="hl" data-t="membp">ক্লাবে যোগ দিলে আপনি যা পাবেন।</p></div>
  <div class="grid ben" id="ben"></div>
  <div class="plans" id="plans"></div>
  <p class="note" data-t="nfee">প্যাকেজের নাম ও ফি নমুনা।</p>
@@ -286,12 +287,12 @@ tr:last-child td{border-bottom:0}
 </div></section>
 
 <section id="posts" class="band dark"><div class="wrap">
- <div class="head"><h2 data-t="bposts">বিজনেস পোস্ট</h2><p data-t="bpostp">সদস্যদের অফার, নতুন পণ্য ও সহযোগিতার প্রস্তাব। অ্যাডমিন অনুমোদনের পর এখানে দেখা যায়।</p></div>
+ <div class="head"><h2 data-t="bposts">বিজনেস পোস্ট</h2></div>
  <div class="dir" id="postl"></div>
 </div></section>
 
 <section id="gallery" class="band con"><div class="wrap">
- <div class="head"><h2 data-t="gal">গ্যালারি</h2><p data-t="galp">আমাদের আয়োজনের কিছু মুহূর্ত। ছবি ও ভিডিও অ্যাডমিন প্যানেল থেকে যোগ হবে।</p></div>
+ <div class="head"><h2 data-t="gal">গ্যালারি</h2></div>
  <div class="gal" id="gal"></div>
 </div></section>
 
@@ -346,12 +347,12 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let L='bn';
 const D={mlogin:['মেম্বার লগইন','Member login'],admin:['অ্যাডমিন','Admin'],h1:['সঠিক পথে ব্যবসা, একসাথে এগিয়ে যাওয়া','Doing business the right way, together'],
-lead:['RIGHTWAY CLUB উদ্যোক্তা, ব্যবসায়ী ও পেশাজীবীদের একটি নেটওয়ার্ক। এখানে আমরা অভিজ্ঞতা ভাগ করি, নতুন সম্পর্ক তৈরি করি এবং সৎ ও টেকসই উপায়ে ব্যবসা বাড়াতে একে অপরকে সাহায্য করি।','RIGHTWAY CLUB is a network of entrepreneurs, business owners and professionals. We share experience, build new relationships and help each other grow honest, sustainable businesses.'],
+lead:['RIGHTWAY CLUB উদ্যোক্তা, ব্যবসায়ী ও পেশাজীবীদের একটি নেটওয়ার্ক। এখানে আমরা অভিজ্ঞতা শেয়ার করি, নতুন সম্পর্ক তৈরি করি এবং সৎ ও টেকসই উপায়ে ব্যবসা বাড়াতে একে অপরকে সাহায্য করি।','RIGHTWAY CLUB is a network of entrepreneurs, business owners and professionals. We share experience, build new relationships and help each other grow honest, sustainable businesses.'],
 apply:['সদস্য হতে আবেদন করুন','Apply for membership'],upev:['আসন্ন ইভেন্ট','Upcoming events'],about:['আমাদের সম্পর্কে','About us'],
 ab1:['RIGHTWAY CLUB একটি বিজনেস কমিউনিটি, যেখানে নতুন ও অভিজ্ঞ উদ্যোক্তারা একসাথে শেখেন এবং বড় হন। আমাদের বিশ্বাস, সততা আর পারস্পরিক সহযোগিতায় করা ব্যবসাই দীর্ঘদিন টিকে থাকে।','RIGHTWAY CLUB is a business community where new and experienced entrepreneurs learn and grow together. We believe businesses built on honesty and cooperation last.'],
 ab2:['লক্ষ্য: দেশের উদ্যোক্তাদের একটি বিশ্বস্ত নেটওয়ার্ক গড়া, যেখানে সবাই সঠিক পথে ব্যবসা বাড়াতে পারে।','Our goal: a trusted network where every entrepreneur can grow the right way.'],
-comm:['পরিচালনা কমিটি','Executive committee'],nsample:['লেখা ও নাম নমুনা; আসল তথ্য দিলে বসানো হবে।','Text and names are samples, to be replaced with real details.'],
-memb:['মেম্বারশিপ','Membership'],membp:['ক্লাবে যোগ দিলে আপনি যা পাবেন।','What you get as a member.'],nfee:['প্যাকেজ ও ফি অ্যাডমিন প্যানেল থেকে ঠিক করা হয়।','Plans and fees are set from the admin panel.'],
+comm:['এক্সিকিউটিভ কমিটি','Executive committee'],nsample:['লেখা ও নাম নমুনা; আসল তথ্য দিলে বসানো হবে।','Text and names are samples, to be replaced with real details.'],
+memb:['মেম্বারশিপ','Membership'],membh:['মেম্বারশিপ বেনিফিটস','Membership benefits'],membp:['ক্লাবে যোগ দিলে আপনি যা পাবেন।','What you get as a member.'],nfee:['প্যাকেজ ও ফি অ্যাডমিন প্যানেল থেকে ঠিক করা হয়।','Plans and fees are set from the admin panel.'],
 applyp:['ফর্মটি পূরণ করুন, অ্যাডমিন অনুমোদন দিলে আপনাকে জানানো হবে।','Fill in the form; we will contact you once an admin approves it.'],
 fname:['পূর্ণ নাম','Full name'],fphone:['মোবাইল নম্বর','Mobile number'],fbiz:['ব্যবসার নাম','Business name'],fcat:['ব্যবসার ধরন','Business type'],fplan:['প্যাকেজ','Plan'],fmsg:['আপনার সম্পর্কে কিছু লিখুন','Tell us about yourself'],submit:['আবেদন জমা দিন','Submit application'],
 jok:['ধন্যবাদ! আবেদন জমা হয়েছে। অনুমোদন হলে আমরা যোগাযোগ করব।','Thank you! Your application is in. We will contact you once it is approved.'],
@@ -380,14 +381,16 @@ const bnD=s=>L==='bn'?String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯
 const MON={bn:['জানু','ফেব্রু','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টে','অক্টো','নভে','ডিসে'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
 const CATS=[{bn:'পোশাক ও ফ্যাশন',en:'Clothing & fashion'},{bn:'খাদ্য ও রেস্টুরেন্ট',en:'Food & restaurant'},{bn:'আইটি ও ডিজিটাল',en:'IT & digital'},{bn:'ট্রেডিং ও ইমপোর্ট',en:'Trading & import'},{bn:'স্বাস্থ্য ও বিউটি',en:'Health & beauty'},{bn:'অন্যান্য',en:'Other'}];
 const PLANS=[{n:{bn:'সাধারণ সদস্য',en:'General'},fee:500,f:[{bn:'মাসিক মিটআপে অংশগ্রহণ',en:'Monthly meetups'},{bn:'সদস্য গ্রুপে যুক্ত হওয়া',en:'Members group'},{bn:'ডিরেক্টরিতে ব্যবসার তালিকা',en:'Directory listing'}]},
-{n:{bn:'প্রিমিয়াম সদস্য',en:'Premium'},fee:1500,hi:1,f:[{bn:'সাধারণ সদস্যের সব সুবিধা',en:'Everything in General'},{bn:'সব ওয়ার্কশপ ফ্রি',en:'All workshops free'},{bn:'মেন্টরশিপ সেশন',en:'Mentorship sessions'},{bn:'ক্লাব পেজে ব্যবসার প্রচার',en:'Promotion on club page'}]},
+{n:{bn:'প্রিমিয়াম সদস্য',en:'Premium'},fee:1500,hi:1,f:[{bn:'সাধারণ সদস্যের সব সুবিধা',en:'Everything in General'},{bn:'সব ওয়ার্কশপ ফ্রি',en:'All workshops free'},{bn:'গাইডলাইন সেশন',en:'Guideline sessions'},{bn:'ক্লাব পেজে ব্যবসার প্রচার',en:'Promotion on club page'}]},
 {n:{bn:'কর্পোরেট সদস্য',en:'Corporate'},fee:5000,f:[{bn:'টিমের ৫ জন পর্যন্ত সদস্য',en:'Up to 5 team members'},{bn:'ইভেন্টে স্পন্সর সুযোগ',en:'Event sponsorship'},{bn:'বিশেষ বিজনেস ম্যাচিং',en:'Business matching'}]}];
-const VALS=[[{bn:'সততা',en:'Integrity'},{bn:'প্রতিটি লেনদেন ও সম্পর্কে স্বচ্ছতা।',en:'Transparency in every deal and relationship.'}],[{bn:'সহযোগিতা',en:'Cooperation'},{bn:'প্রতিযোগিতার চেয়ে একে অপরকে এগিয়ে নেওয়া।',en:'Lifting each other up over competing.'}],[{bn:'শেখা',en:'Learning'},{bn:'অভিজ্ঞদের কাছ থেকে বাস্তব জ্ঞান, নিয়মিত।',en:'Practical knowledge from experienced people.'}],[{bn:'বৃদ্ধি',en:'Growth'},{bn:'টেকসই উপায়ে ব্যবসা ও নেটওয়ার্ক বাড়ানো।',en:'Growing business and network sustainably.'}]];
+const VALS=[[{bn:'সততা',en:'Integrity'},{bn:'প্রতিটি কাজ ও সম্পর্কে স্বচ্ছতা।',en:'Transparency in all work and relationships.'}],[{bn:'সহযোগিতা',en:'Cooperation'},{bn:'প্রতিযোগিতার চেয়ে একে অপরকে এগিয়ে নেওয়া।',en:'Lifting each other up over competing.'}],[{bn:'শেখা',en:'Learning'},{bn:'অভিজ্ঞদের কাছ থেকে বাস্তব জ্ঞান, নিয়মিত।',en:'Practical knowledge from experienced people.'}],[{bn:'গ্রোথ',en:'Growth'},{bn:'টেকসই উপায়ে ব্যবসা ও নেটওয়ার্ক বাড়ানো।',en:'Growing business and network sustainably.'}]];
 const COMM=[[{bn:'সভাপতি',en:'President'},'স'],[{bn:'সহ-সভাপতি',en:'Vice president'},'স'],[{bn:'সাধারণ সম্পাদক',en:'General secretary'},'সা'],[{bn:'কোষাধ্যক্ষ',en:'Treasurer'},'কো'],[{bn:'সাংগঠনিক সম্পাদক',en:'Organising secretary'},'সং']];
 const BEN=[['M10 26a5 5 0 1 1 0-.1M30 26a5 5 0 1 1 0-.1M20 14a5 5 0 1 1 0-.1M14 23l3-5M26 23l-3-5',{bn:'নেটওয়ার্কিং',en:'Networking'},{bn:'উদ্যোক্তা, সাপ্লায়ার ও ক্লায়েন্টদের সাথে সরাসরি পরিচয়।',en:'Meet entrepreneurs, suppliers and clients.'}],
 ['M10 28V18l10-6 10 6v10M16 28v-6h8v6',{bn:'মাসিক মিটআপ',en:'Monthly meetups'},{bn:'প্রতি মাসে আলোচনা ও অভিজ্ঞতা বিনিময়।',en:'Discussion and experience sharing every month.'}],
 ['M12 12h16v12H12zM16 28h8M20 24v4',{bn:'ওয়ার্কশপ ও ট্রেনিং',en:'Workshops & training'},{bn:'মার্কেটিং, ফাইন্যান্স, সেলস ও ডিজিটাল বিজনেস।',en:'Marketing, finance, sales and digital business.'}],
-['M14 16a4 4 0 1 1 0-.1M10 28c0-4 2-7 4-7s4 3 4 7M24 14h8M24 19h8M24 24h6',{bn:'মেন্টরশিপ',en:'Mentorship'},{bn:'অভিজ্ঞ ব্যবসায়ীদের কাছ থেকে ব্যক্তিগত পরামর্শ।',en:'One-to-one advice from experienced owners.'}],
+['M14 16a4 4 0 1 1 0-.1M10 28c0-4 2-7 4-7s4 3 4 7M24 14h8M24 19h8M24 24h6',{bn:'গাইডলাইন',en:'Guidelines'},{bn:'অভিজ্ঞ ব্যবসায়ীদের কাছ থেকে ব্যক্তিগত পরামর্শ।',en:'One-to-one advice from experienced owners.'}],
+['M8 14h16v12H8zM24 18l8-4v12l-8-4',{bn:'লাইভ সেশন',en:'Live sessions'},{bn:'প্রতি শনিবার অভিজ্ঞদের সাথে লাইভে যুক্ত হওয়ার সুযোগ।',en:'Join experienced members live every Saturday.'}],
+['M20 30a10 10 0 1 1 0-20 10 10 0 0 1 0 20M17 17a3 3 0 1 1 4 3c-1 .5-1 1-1 2M20 25v.1',{bn:'প্রবলেম সলভিং',en:'Problem solving'},{bn:'যেকোনো সমস্যা নিয়ে লাইভে আলোচনা ও প্রাইভেট গ্রুপে আলোচনার সুযোগ।',en:'Discuss any problem live and in a private group.'}],
 ['M10 20l6 6 14-14',{bn:'বিজনেস প্রমোশন',en:'Business promotion'},{bn:'ক্লাবের পেজ ও ইভেন্টে আপনার ব্যবসার প্রচার।',en:'Promote your business on our page and events.'}],
 ['M12 14h16v14H12zM12 18h16M17 11v6M23 11v6',{bn:'সদস্যদের বিশেষ ছাড়',en:'Member discounts'},{bn:'একে অপরের ব্যবসায় বিশেষ অফার।',en:'Special offers between member businesses.'}]];
 const ic=d=>`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="0" y="0" width="40" height="40" rx="11" fill="#6e1428"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
@@ -451,7 +454,7 @@ let evk='up';
 function renderSite(){
  
  $('links').innerHTML=D.nav.map(n=>`<a href="#${n[0]}">${L==='bn'?n[1]:n[2]}</a>`).join('');
- $('stats').innerHTML=[[S.members.length,'smem'],[S.events.filter(e=>e.dt.startsWith(today.slice(0,4))).length,'sev'],[new Set(S.members.map(m=>m.cat)).size,'scat']].map(s=>`<div><b>${bnD(s[0])}</b><span>${tx(s[1])}</span></div>`).join('');
+if($('stats'))$('stats').innerHTML=[[S.members.length,'smem'],[S.events.filter(e=>e.dt.startsWith(today.slice(0,4))).length,'sev'],[new Set(S.members.map(m=>m.cat)).size,'scat']].map(s=>`<div><b>${bnD(s[0])}</b><span>${tx(s[1])}</span></div>`).join('');
  $('vals').innerHTML=VALS.map((v,i)=>`<div><b>${bnD(i+1)}</b><span><h3>${T(v[0])}</h3><p>${T(v[1])}</p></span></div>`).join('');
  $('comm').innerHTML=S.comm.map(c=>`<div><span class="av">${c.nm?ini(c.nm):'?'}</span><span><b>${c.nm?esc(c.nm):(L==='bn'?'নাম যোগ হবে':'Name to add')}</b><small>${esc(val(c.r))}</small></span></div>`).join('');
  $('ben').innerHTML=BEN.map(b=>`<div>${ic(b[0])}<h3>${T(b[1])}</h3><p>${T(b[2])}</p></div>`).join('');
