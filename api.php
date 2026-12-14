@@ -59,7 +59,7 @@ $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($a !== 'state' && !$isPost) fail('method');
 
 // collection -> module that may edit it
-$COLL_MOD = ['members' => 'mems', 'apps' => 'mems', 'pays' => 'pays', 'events' => 'evm', 'posts' => 'posts', 'learn' => 'learn', 'notes' => 'notif', 'exps' => 'reports', 'staff' => 'staff', 'refpay' => 'pays'];
+$COLL_MOD = ['members' => 'mems', 'apps' => 'mems', 'pays' => 'pays', 'events' => 'evm', 'posts' => 'posts', 'learn' => 'learn', 'notes' => 'notif', 'exps' => 'reports', 'staff' => 'staff', 'wd' => 'pays'];
 $CFG_MOD = ['plans' => 'mship', 'comm' => 'settings', 'set' => 'settings', 'gal' => 'evm', 'refset' => 'mship'];
 
 function cfgAll(): array { $c = []; foreach (rows('cfg') as $x) $c[$x['_k']] = $x['v']; return $c; }
@@ -72,14 +72,16 @@ function refStats(): array {
   $out = [];
   foreach ($mems as $id => $m) {
     $l1 = $kids[$id] ?? []; $l2 = []; foreach ($l1 as $x) $l2 = array_merge($l2, $kids[$x] ?? []); $l3 = []; foreach ($l2 as $x) $l3 = array_merge($l3, $kids[$x] ?? []);
-    $out[$id] = ['n' => [count($l1), count($l2), count($l3)], 'e' => [0, 0, 0], 'paid' => 0, 'l1' => $l1];
+    $out[$id] = ['n' => [count($l1), count($l2), count($l3)], 'e' => [0, 0, 0], 'wd' => 0, 'pend' => 0];
   }
   foreach (rows('pays') as $p) {
     if (($p['p'] ?? 0) !== 1 || !isset($mems[$p['m'] ?? ''])) continue;
-    $payer = $mems[$p['m']]; $fee = (float)($plans[$payer['plan'] ?? 0]['fee'] ?? 0); $up = $payer['ref'] ?? '';
+    $payer = $mems[$p['m']]; $fee = isset($p['amt']) ? (float)$p['amt'] : (float)($plans[$payer['plan'] ?? 0]['fee'] ?? 0); $up = $payer['ref'] ?? '';
     for ($k = 0; $k < 3; $k++) { if ($up === '' || !isset($out[$up])) break; $out[$up]['e'][$k] += round($fee * $pct[$k] / 100, 2); $up = $mems[$up]['ref'] ?? ''; }
   }
-  foreach (rows('refpay') as $r) if (isset($out[$r['m'] ?? ''])) $out[$r['m']]['paid'] += (float)($r['a'] ?? 0);
+  foreach (rows('wd') as $r) { $mid = $r['m'] ?? ''; if (!isset($out[$mid])) continue; $st = $r['st'] ?? 'p';
+    if ($st === 'a') $out[$mid]['wd'] += (float)($r['a'] ?? 0); elseif ($st === 'p') $out[$mid]['pend'] += (float)($r['a'] ?? 0); }
+  foreach ($out as &$o) { $o['earn'] = array_sum($o['e']); $o['bal'] = round($o['earn'] - $o['wd'] - $o['pend'], 2); } unset($o);
   return $out;
 }
 
@@ -88,7 +90,7 @@ function publicState(): array {
   $mem = array_values(array_map(fn($m) => ['id' => $m['id'], 'nm' => $m['nm'], 'biz' => $m['biz'], 'cat' => $m['cat'], 'ph' => $m['ph'], 'd' => $m['d'], 'show' => true, 'plan' => $m['plan'], 'since' => $m['since']], array_filter(rows('members'), fn($m) => !empty($m['show']))));
   $posts = array_values(array_filter(rows('posts'), fn($p) => ($p['st'] ?? '') === 'a'));
   return ['plans' => $c['plans'] ?? [], 'comm' => $c['comm'] ?? [], 'set' => $c['set'] ?? new stdClass, 'gal' => $c['gal'] ?? [], 'refset' => refSet($c), 'events' => rows('events'), 'members' => $mem, 'posts' => $posts,
-    'apps' => [], 'pays' => [], 'exps' => [], 'learn' => [], 'notes' => [], 'staff' => []];
+    'apps' => [], 'pays' => [], 'exps' => [], 'learn' => [], 'notes' => [], 'staff' => [], 'wd' => []];
 }
 
 switch ($a) {
@@ -101,9 +103,8 @@ case 'state': {
       $s['pays'] = array_values(array_filter(rows('pays'), fn($p) => $p['m'] === $u['ref']));
       $s['posts'] = array_values(array_filter(rows('posts'), fn($p) => ($p['st'] ?? '') === 'a' || $p['m'] === $u['ref']));
       $s['learn'] = rows('learn');
-      if ($m) { $all = refStats(); $me = $all[$m['id']] ?? ['n' => [0,0,0], 'e' => [0,0,0], 'paid' => 0, 'l1' => []];
-        $me['l1'] = array_values(array_filter(array_map(function ($id) { $x = doc('members', $id); return $x ? ['nm' => $x['nm'], 'biz' => $x['biz'], 'jd' => $x['jd'] ?? ''] : null; }, $me['l1'])));
-        $s['refme'] = $me; }
+      if ($m) { $all = refStats(); $me = $all[$m['id']] ?? ['e' => [0,0,0], 'wd' => 0, 'pend' => 0, 'earn' => 0, 'bal' => 0]; unset($me['n']);
+        $s['refme'] = $me; $s['wd'] = array_values(array_filter(rows('wd'), fn($w) => ($w['m'] ?? '') === $m['id'])); }
     } else {
       $P = perms();
       if ($u['role'] === 'staff') { $st = doc('staff', $u['ref']); $s['me']['name'] = $st['nm'] ?? $u['login']; } else { $pr = doc('uprof', $u['id']) ?: []; $s['me']['name'] = ($pr['nm'] ?? '') ?: 'Admin'; $s['me']['ph'] = $pr['ph'] ?? ''; }
@@ -114,7 +115,7 @@ case 'state': {
       if (array_intersect($P, ['reports'])) $s['exps'] = rows('exps');
       if (in_array('notif', $P)) $s['notes'] = rows('notes');
       if (array_intersect($P, ['mems','pays'])) $s['refs'] = refStats();
-      if (in_array('pays', $P)) $s['refpay'] = rows('refpay');
+      if (in_array('pays', $P)) $s['wd'] = rows('wd');
       if (in_array('staff', $P)) { $s['staff'] = rows('staff'); foreach ($s['staff'] as &$st) { $usr = q('SELECT login FROM users WHERE ref=?', [$st['id']])->fetch(); $st['login'] = $usr['login'] ?? ''; } unset($st); }
     }
   }
@@ -147,6 +148,14 @@ case 'apply': {
   out(['ok' => true]);
 }
 // ---- member actions ----
+case 'wdreq': {
+  $m = member(); if (!$m) fail('login', 401);
+  $amt = round((float)($in['a'] ?? 0), 2); $me = str($in['me'] ?? '', 20); $acc = str($in['acc'] ?? '', 30);
+  if ($amt <= 0 || $me === '' || $acc === '') fail('missing');
+  $st = refStats()[$m['id']] ?? ['bal' => 0]; if ($amt > $st['bal']) fail('low_balance');
+  $id = nid('w'); put('wd', $id, ['id' => $id, 'm' => $m['id'], 'a' => $amt, 'me' => $me, 'acc' => $acc, 'st' => 'p', 'dt' => date('Y-m-d')]);
+  out(['ok' => true]);
+}
 case 'myprof': {
   $u = me(); if (!$u || $u['role'] === 'member') fail('login', 401);
   $nm = str($in['nm'] ?? '', 80); $ph = str($in['ph'] ?? '', 20); if ($nm === '') fail('missing');
@@ -183,6 +192,8 @@ case 'put': {
   if ($coll === 'cfg') { $k = (string)($in['id'] ?? ''); if (!isset($CFG_MOD[$k])) fail('bad'); need($CFG_MOD[$k]); put('cfg', $k, ['_k' => $k, 'v' => $d]); out(['ok' => true]); }
   if (!isset($COLL_MOD[$coll]) || !is_array($d)) fail('bad'); need($COLL_MOD[$coll]);
   if ($coll === 'staff' && !in_array(me()['role'], ['admin'], true)) { $d['p'] = array_values(array_diff($d['p'] ?? [], ['staff'])); }
+  if ($coll === 'pays' && ($d['p'] ?? 0) === 1 && !isset($d['amt'])) { $pm = doc('members', (string)($d['m'] ?? '')); $pl = cfgAll()['plans'] ?? []; $d['amt'] = (float)($pl[$pm['plan'] ?? 0]['fee'] ?? 0); }
+  if ($coll === 'wd') { $old = doc('wd', (string)($d['id'] ?? '')); if (!$old) fail('nf', 404); $d = ['st' => in_array($d['st'] ?? '', ['p','a','r'], true) ? $d['st'] : $old['st']] + $old; }
   $id = str($d['id'] ?? '', 40) ?: nid(substr($coll, 0, 1)); $d['id'] = $id; put($coll, $id, $d); out(['ok' => true, 'id' => $id]);
 }
 case 'del': {
