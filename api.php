@@ -36,10 +36,28 @@ function str($v, int $max = 500): string { return mb_substr(trim((string)($v ?? 
 function genpw(): string { $c = 'abcdefghjkmnpqrstuvwxyz23456789'; $s = ''; for ($i = 0; $i < 8; $i++) $s .= $c[random_int(0, strlen($c) - 1)]; return $s; }
 function normphone(string $p): string { return preg_replace('/[^0-9a-zA-Z_@.]/', '', $p); }
 function email($v): string { $e = mb_strtolower(str($v, 120)); if ($e !== '' && !filter_var($e, FILTER_VALIDATE_EMAIL)) fail('bad_email'); return $e; }
+function smtpSend(string $to, string $subj, string $body, string $from): bool {
+  global $CFG;
+  $host = $CFG['smtp_host'] ?? 'localhost'; $port = (int)($CFG['smtp_port'] ?? 465); $sec = $CFG['smtp_secure'] ?? ($port === 465 ? 'ssl' : ($port === 587 ? 'tls' : 'none'));
+  $loc = in_array($host, ['localhost', '127.0.0.1'], true);
+  $ctx = stream_context_create(['ssl' => ['verify_peer' => !$loc, 'verify_peer_name' => !$loc, 'allow_self_signed' => $loc]]);
+  $fp = @stream_socket_client(($sec === 'ssl' ? 'ssl://' : 'tcp://') . $host . ':' . $port, $en, $es, 15, STREAM_CLIENT_CONNECT, $ctx);
+  if (!$fp) throw new RuntimeException("connect $es");
+  stream_set_timeout($fp, 15);
+  $rd = function (int $want) use ($fp) { $r = ''; while (($l = fgets($fp, 1024)) !== false) { $r .= $l; if (strlen($l) < 4 || $l[3] !== '-') break; } if ((int)substr($r, 0, 3) !== $want) throw new RuntimeException('smtp ' . trim($r)); return $r; };
+  $cmd = function (string $c, int $want) use ($fp, $rd) { fwrite($fp, $c . "\r\n"); return $rd($want); };
+  $rd(220); $me = 'rightwayclub.com'; $cmd("EHLO $me", 250);
+  if ($sec === 'tls') { $cmd('STARTTLS', 220); if (!stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) throw new RuntimeException('starttls'); $cmd("EHLO $me", 250); }
+  $cmd('AUTH LOGIN', 334); $cmd(base64_encode((string)($CFG['smtp_user'] ?? $from)), 334); $cmd(base64_encode((string)$CFG['smtp_pass']), 235);
+  $cmd("MAIL FROM:<$from>", 250); $cmd("RCPT TO:<$to>", 250); $cmd('DATA', 354);
+  $msg = "From: RIGHTWAY CLUB <$from>\r\nTo: <$to>\r\nSubject: =?UTF-8?B?" . base64_encode($subj) . "?=\r\nDate: " . date('r') . "\r\nMessage-ID: <" . bin2hex(random_bytes(12)) . "@rightwayclub.com>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($body), 76, "\r\n");
+  fwrite($fp, $msg . ".\r\n"); $rd(250); @fwrite($fp, "QUIT\r\n"); fclose($fp); return true;
+}
 function sendMail(string $to, string $subj, string $body): bool {
   global $CFG;
   if (!empty($CFG['mail_log'])) { file_put_contents($CFG['mail_log'], "To: $to\nSubject: $subj\n$body\n----\n", FILE_APPEND); return true; }
-  $from = $CFG['mail_from'] ?? 'no-reply@rightwayclub.com';
+  $from = $CFG['mail_from'] ?? ($CFG['smtp_user'] ?? 'no-reply@rightwayclub.com');
+  if (!empty($CFG['smtp_pass'])) { try { return smtpSend($to, $subj, $body, $from); } catch (Throwable $e) { error_log('rightway: smtp failed: ' . $e->getMessage()); return false; } }
   $h = "From: RIGHTWAY CLUB <$from>\r\nReply-To: $from\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64";
   if (!function_exists('mail')) { error_log('rightway: mail() is disabled'); return false; }
   try { $ok = @mail($to, '=?UTF-8?B?' . base64_encode($subj) . '?=', chunk_split(base64_encode($body)), $h, '-f' . $from);
