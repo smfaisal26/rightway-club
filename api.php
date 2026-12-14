@@ -184,10 +184,26 @@ case 'paysubmit': {
 }
 case 'postnew': {
   $m = member(); if (!$m) fail('login', 401);
-  $h = str($in['h'] ?? '', 120); $t = str($in['t'] ?? '', 3000); $u = str($in['u'] ?? '', 500);
+  $h = str($in['h'] ?? '', 120); $t = str($in['t'] ?? '', 3000); $u = str($in['u'] ?? '', 500); $img = str($in['img'] ?? '', 80);
   if ($h === '' || $t === '') fail('missing');
   if ($u !== '' && !preg_match('~^https?://[^\s<>"]+$~i', $u)) fail('bad_url');
-  $id = nid('b'); put('posts', $id, ['id' => $id, 'm' => $m['id'], 'h' => $h, 't' => $t, 'u' => $u, 'st' => 'p', 'dt' => date('Y-m-d')]); out(['ok' => true]);
+  if ($img !== '' && (!preg_match('~^/uploads/[a-f0-9]{24}\.(jpg|png|webp)$~', $img) || !is_file(__DIR__ . $img))) fail('bad_img');
+  $id = nid('b'); put('posts', $id, ['id' => $id, 'm' => $m['id'], 'h' => $h, 't' => $t, 'u' => $u, 'img' => $img, 'st' => 'p', 'dt' => date('Y-m-d')]); out(['ok' => true]);
+}
+case 'upimg': {
+  $u = me(); if (!$u) fail('login', 401);
+  $raw = base64_decode((string)($in['data'] ?? ''), true);
+  if ($raw === false || strlen($raw) < 100) fail('bad_img');
+  if (strlen($raw) > 2 * 1024 * 1024) fail('img_big');
+  $info = @getimagesizefromstring($raw); $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$info['mime'] ?? ''] ?? null;
+  if (!$ext || ($info[0] ?? 0) < 1 || ($info[0] ?? 0) > 6000 || ($info[1] ?? 0) > 6000) fail('bad_img');
+  $dir = __DIR__ . '/uploads'; if (!is_dir($dir) && !mkdir($dir, 0755, true)) fail('server', 500);
+  $day = date('Y-m-d'); $tag = json_encode(['u' => $u['id'], 'd' => $day]); $cnt = (int)(q('SELECT COUNT(*) c FROM docs WHERE coll=? AND data=?', ['upl', $tag])->fetch()['c'] ?? 0);
+  if ($cnt >= 40) fail('too_many', 429);
+  $hex = bin2hex(random_bytes(12)); $name = $hex . '.' . $ext;
+  if (file_put_contents($dir . '/' . $name, $raw) === false) fail('server', 500);
+  put('upl', $hex, ['u' => $u['id'], 'd' => $day]);
+  out(['ok' => true, 'url' => '/uploads/' . $name]);
 }
 // ---- admin / staff ----
 case 'put': {
