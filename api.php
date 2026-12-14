@@ -184,8 +184,10 @@ case 'paysubmit': {
 }
 case 'postnew': {
   $m = member(); if (!$m) fail('login', 401);
-  $t = str($in['t'] ?? '', 800); if ($t === '') fail('missing');
-  $id = nid('b'); put('posts', $id, ['id' => $id, 'm' => $m['id'], 't' => $t, 'st' => 'p', 'dt' => date('Y-m-d')]); out(['ok' => true]);
+  $h = str($in['h'] ?? '', 120); $t = str($in['t'] ?? '', 3000); $u = str($in['u'] ?? '', 500);
+  if ($h === '' || $t === '') fail('missing');
+  if ($u !== '' && !preg_match('~^https?://[^\s<>"]+$~i', $u)) fail('bad_url');
+  $id = nid('b'); put('posts', $id, ['id' => $id, 'm' => $m['id'], 'h' => $h, 't' => $t, 'u' => $u, 'st' => 'p', 'dt' => date('Y-m-d')]); out(['ok' => true]);
 }
 // ---- admin / staff ----
 case 'put': {
