@@ -402,7 +402,7 @@ const BEN=[['M10 26a5 5 0 1 1 0-.1M30 26a5 5 0 1 1 0-.1M20 14a5 5 0 1 1 0-.1M14 
 const ic=d=>`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="0" y="0" width="40" height="40" rx="11" fill="#6e1428"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 Object.assign(D,{bposts:['বিজনেস পোস্ট','Business posts'],bpostp:['সদস্যদের অফার, নতুন পণ্য ও সহযোগিতার প্রস্তাব। অ্যাডমিন অনুমোদনের পর এখানে দেখা যায়।','Offers, new products and partnership ideas from members, shown after admin approval.'],
 mship:['মেম্বারশিপ প্যাকেজ','Membership plans'],posts:['বিজনেস পোস্ট','Business posts'],learn:['Learning','Learning'],notif:['নোটিফিকেশন','Notifications'],reports:['রিপোর্ট','Reports'],staff:['স্টাফ ও রোল','Staff & roles'],settings:['সেটিংস','Settings'],
-income:['আয়','Income'],expense:['ব্যয়','Expense'],net:['নিট','Net'],fee:['ফি','Fee'],months:['মেয়াদ (মাস)','Validity (months)'],expires:['মেয়াদ শেষ','Expires'],active:['সক্রিয়','Active'],feetype:['ফির ধরন','Fee type'],per_m:['মাসিক','Monthly'],per_y:['বার্ষিক','Yearly'],per_o:['এককালীন','One-time'],plon:['চালু (সাইটে দেখাবে)','On (shown on site)'],expired:['মেয়াদোত্তীর্ণ','Expired'],
+income:['আয়','Income'],expense:['ব্যয়','Expense'],net:['নিট','Net'],fee:['ফি','Fee'],months:['মেয়াদ (মাস)','Validity (months)'],expires:['মেয়াদ শেষ','Expires'],active:['সক্রিয়','Active'],feetype:['ফির ধরন','Fee type'],per_m:['মাসিক','Monthly'],per_y:['বার্ষিক','Yearly'],per_o:['এককালীন','One-time'],aprof:['প্রোফাইল ও পাসওয়ার্ড','Profile & password'],loginid:['লগইন আইডি','Login ID'],plon:['চালু (সাইটে দেখাবে)','On (shown on site)'],expired:['মেয়াদোত্তীর্ণ','Expired'],
 verify:['যাচাই করুন','Verify'],submitted:['যাচাই বাকি','Awaiting check'],method:['মাধ্যম','Method'],trx:['ট্রানজ্যাকশন আইডি','Transaction ID'],paynow:['পেমেন্ট জমা দিন','Submit payment'],
 newpost:['নতুন পোস্ট','New post'],body:['লেখা','Text'],sendrev:['অনুমোদনের জন্য পাঠান','Send for approval'],approved:['অনুমোদিত','Approved'],rejected:['বাতিল','Rejected'],
 topic:['টপিক','Topic'],vtitle:['ভিডিওর নাম','Video title'],vlink:['YouTube লিংক','YouTube link'],addv:['ভিডিও যোগ করুন','Add video'],watch:['দেখুন','Watch'],videos:['টি ভিডিও','videos'],
@@ -549,11 +549,11 @@ function renderAdmin(){
  if(atab!=='pw'&&!PM.includes(atab))atab=PM[0]||'pw';
  const pend=S.apps.filter(a=>a.st==='p'),ver=S.pays.filter(p=>p.p===2),pp=S.posts.filter(p=>p.st==='p');
  const badge=k=>{const n={mems:pend.length,pays:ver.length,posts:pp.length}[k];return n?` (${bnD(n)})`:''};
- $('aside').innerHTML=`<div class="who">${esc(ME.name||ME.login)}</div>`+PM.map(k=>`<button data-k="${k}" aria-current="${k===atab}">${tx(k)}${badge(k)}</button>`).join('')+`<button data-k="pw" aria-current="${atab==='pw'}">${tx('pw')}</button><button data-k="_site">${tx('site')}</button><button data-k="_out">${tx('logout')}</button>`;
+ $('aside').innerHTML=`<div class="who">${esc(ME.name||ME.login)}</div>`+PM.map(k=>`<button data-k="${k}" aria-current="${k===atab}">${tx(k)}${badge(k)}</button>`).join('')+`<button data-k="pw" aria-current="${atab==='pw'}">${tx('aprof')}</button><button data-k="_site">${tx('site')}</button><button data-k="_out">${tx('logout')}</button>`;
  const inc=mo=>S.pays.filter(p=>p.p===1&&p.mo===mo).reduce((s,p)=>s+fee(p),0),out=mo=>S.exps.filter(x=>x.mo===mo).reduce((s,x)=>s+ +x.a,0);
  const totIn=S.pays.filter(p=>p.p===1).reduce((s,p)=>s+fee(p),0);
  let h=flash?`<div class="box" style="border:2px solid var(--gd)"><h3>${tx('creds')}</h3>${flash}</div>`:'';
- if(atab==='pw')h+=`<h2>${tx('pw')}</h2>`+pwForm();
+ if(atab==='pw')h+=`<h2>${tx('aprof')}</h2><form class="f box" id="apf"><h3 class="full">${L==='bn'?'প্রোফাইল':'Profile'}</h3><label>${tx('name')}<input id="ap-n" required maxlength="80" value="${esc(ME.name==='Admin'&&ME.role==='admin'?'':ME.name)}"></label><label>${tx('fphone')}<input id="ap-p" type="tel" maxlength="20" value="${esc(ME.ph||'')}"></label><p class="mut full" style="margin:0">${tx('loginid')}: <b>${esc(ME.login)}</b></p><div class="full row"><button class="btn">${tx('save')}</button><span class="mut" id="ap-ok"></span></div></form>`+pwForm();
  if(atab==='dash')h+=`<h2>${tx('dash')}</h2><div class="kpi"><div><b>${bnD(S.members.length)}</b><span>${tx('mems')}</span></div><div><b>${tk(inc(cur))}</b><span>${tx('collected')}</span></div><div><b>${tk(totIn)}</b><span>${tx('income')} (${L==='bn'?'মোট':'total'})</span></div><div><b>${bnD(S.events.filter(e=>e.dt>=today).length)}</b><span>${tx('upev')}</span></div></div>
   <div class="box"><h3>${L==='bn'?'আপনার কাজ বাকি':'Waiting for you'}</h3><p>${tx('apps')}: <b>${bnD(pend.length)}</b> · ${tx('submitted')}: <b>${bnD(ver.length)}</b> · ${tx('posts')}: <b>${bnD(pp.length)}</b></p></div>
   <div class="box"><h3>${tx('upev')}</h3>${S.events.filter(e=>e.dt>=today).sort((a,b)=>a.dt<b.dt?-1:1).map(e=>`<p>${fmtD(e.dt)} · <b>${esc(val(e.t))}</b> · ${bnD((e.go||[]).length)} ${tx('going')}</p>`).join('')||`<p class="mut">—</p>`}</div>`;
@@ -606,9 +606,10 @@ $('amain').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('amain').addEventListener('change',e=>{const d=e.target.dataset,f=(a,id)=>a.find(x=>x.id===id);
  if(d.mp)act(()=>put('members',{...f(S.members,d.mp),plan:+e.target.value}));
  else if(d.ms)act(()=>put('members',{...f(S.members,d.ms),show:e.target.checked}));
- else if(d.sp){const s=f(S.staff,d.sp);const p=e.target.checked?[...new Set([...(s.p||[]),d.m])]:(s.p||[]).filter(x=>x!==d.m);act(()=>put('staff',{id:s.id,nm:s.nm,role:s.role,p}))}});
+ else if(d.sp){const s=f(S.staff,d.sp);const p=e.target.checked?[...new Set([...(s.p||[]),d.m])]:(s.p||[]).filter(x=>x!==d.m);act(()=>put('staff',{...s,p}))}});
 $('amain').addEventListener('submit',e=>{e.preventDefault();const id=e.target.id,q=s=>document.querySelector(s),cp=o=>JSON.parse(JSON.stringify(o));
  if(id==='pwf')return pwSubmit();
+ if(id==='apf')return (async()=>{try{await api('myprof',{nm:q('#ap-n').value,ph:q('#ap-p').value});await load();if($('ap-ok'))$('ap-ok').textContent=tx('saved')}catch(x){toast(errT(x.message))}})();
  const F={
   ef:()=>put('events',{dt:$('e-dt').value,t:$('e-t').value,d:$('e-d').value,k:$('e-k').value,go:[]}),
   gf:()=>put('cfg',[$('g-c').value,...cp(S.gal)],'gal'),

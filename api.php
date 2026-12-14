@@ -81,7 +81,8 @@ case 'state': {
       $s['learn'] = rows('learn');
     } else {
       $P = perms();
-      if ($u['role'] === 'staff') { $st = doc('staff', $u['ref']); $s['me']['name'] = $st['nm'] ?? $u['login']; } else $s['me']['name'] = 'Admin';
+      if ($u['role'] === 'staff') { $st = doc('staff', $u['ref']); $s['me']['name'] = $st['nm'] ?? $u['login']; } else { $pr = doc('uprof', $u['id']) ?: []; $s['me']['name'] = ($pr['nm'] ?? '') ?: 'Admin'; $s['me']['ph'] = $pr['ph'] ?? ''; }
+      if ($u['role'] === 'staff') $s['me']['ph'] = $st['ph'] ?? '';
       $s['members'] = rows('members'); $s['posts'] = rows('posts'); $s['learn'] = rows('learn');
       if (array_intersect($P, ['mems','dash'])) $s['apps'] = rows('apps');
       if (array_intersect($P, ['pays','reports','dash','mems'])) $s['pays'] = rows('pays');
@@ -118,6 +119,13 @@ case 'apply': {
   out(['ok' => true]);
 }
 // ---- member actions ----
+case 'myprof': {
+  $u = me(); if (!$u || $u['role'] === 'member') fail('login', 401);
+  $nm = str($in['nm'] ?? '', 80); $ph = str($in['ph'] ?? '', 20); if ($nm === '') fail('missing');
+  if ($u['role'] === 'staff') { $st = doc('staff', $u['ref']) ?: ['id' => $u['ref'], 'p' => ['dash']]; $st['nm'] = $nm; $st['ph'] = $ph; put('staff', $st['id'], $st); }
+  else put('uprof', $u['id'], ['id' => $u['id'], 'nm' => $nm, 'ph' => $ph]);
+  out(['ok' => true]);
+}
 case 'profile': {
   $m = member(); if (!$m) fail('login', 401);
   foreach (['nm' => 80, 'ph' => 20, 'biz' => 100, 'd' => 600] as $k => $n) if (isset($in[$k])) $m[$k] = str($in[$k], $n);
