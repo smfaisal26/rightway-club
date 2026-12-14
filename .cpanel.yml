@@ -3,3 +3,5 @@ deployment:
   tasks:
     - export DEPLOYPATH=/home/paikarin/rightwayclub.com/
     - /bin/cp index.html $DEPLOYPATH
+    - /bin/cp api.php $DEPLOYPATH
+    - /bin/cp install.php $DEPLOYPATH

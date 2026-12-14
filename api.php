@@ -1,0 +1,184 @@
+<?php
+// RIGHTWAY CLUB API: one file, PDO (MySQL on cPanel, SQLite for local tests).
+// Credentials live OUTSIDE the web root and the git repo.
+declare(strict_types=1);
+$CFG_FILE = getenv('RW_CONFIG') ?: dirname(__DIR__) . '/rightway_config.php';
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+header('X-Content-Type-Options: nosniff');
+
+function out($d, int $code = 200) { http_response_code($code); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
+function fail(string $m, int $code = 400) { out(['ok' => false, 'error' => $m], $code); }
+if (!is_file($CFG_FILE)) fail('not_installed', 503);
+$CFG = require $CFG_FILE;
+
+function db(): PDO {
+  static $pdo; global $CFG;
+  if (!$pdo) {
+    $pdo = new PDO($CFG['dsn'], $CFG['user'] ?? null, $CFG['pass'] ?? null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+  }
+  return $pdo;
+}
+function q(string $sql, array $p = []) { $s = db()->prepare($sql); $s->execute($p); return $s; }
+function rows(string $coll): array { $r = []; foreach (q('SELECT id,data FROM docs WHERE coll=?', [$coll]) as $x) { $r[] = json_decode($x['data'], true); } return $r; }
+function doc(string $coll, string $id) { $x = q('SELECT data FROM docs WHERE coll=? AND id=?', [$coll, $id])->fetch(); return $x ? json_decode($x['data'], true) : null; }
+function put(string $coll, string $id, $data): void {
+  db()->beginTransaction();
+  q('DELETE FROM docs WHERE coll=? AND id=?', [$coll, $id]);
+  q('INSERT INTO docs(coll,id,data) VALUES(?,?,?)', [$coll, $id, json_encode($data, JSON_UNESCAPED_UNICODE)]);
+  db()->commit();
+}
+function del(string $coll, string $id): void { q('DELETE FROM docs WHERE coll=? AND id=?', [$coll, $id]); }
+function nid(string $p): string { return $p . bin2hex(random_bytes(6)); }
+function str($v, int $max = 500): string { return mb_substr(trim((string)($v ?? '')), 0, $max); }
+function genpw(): string { $c = 'abcdefghjkmnpqrstuvwxyz23456789'; $s = ''; for ($i = 0; $i < 8; $i++) $s .= $c[random_int(0, strlen($c) - 1)]; return $s; }
+function normphone(string $p): string { return preg_replace('/[^0-9a-zA-Z_@.]/', '', $p); }
+
+// ---- session ----
+session_name('rwsid');
+session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Strict']);
+session_start();
+function me() { static $u = false; if ($u === false) { $u = null; if (!empty($_SESSION['uid'])) { $u = q('SELECT id,login,role,ref FROM users WHERE id=?', [$_SESSION['uid']])->fetch() ?: null; } } return $u; }
+function perms(): array {
+  $u = me(); if (!$u) return [];
+  if ($u['role'] === 'admin') return ['dash','mems','mship','pays','evm','posts','learn','notif','reports','staff','settings'];
+  if ($u['role'] === 'staff') { $s = doc('staff', $u['ref']); return $s['p'] ?? []; }
+  return [];
+}
+function need(string $mod): void { if (!in_array($mod, perms(), true)) fail('forbidden', 403); }
+function member() { $u = me(); return ($u && $u['role'] === 'member') ? doc('members', $u['ref']) : null; }
+
+$a = $_GET['a'] ?? '';
+$in = [];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  if (($_SERVER['HTTP_X_RW'] ?? '') !== '1') fail('bad_request'); // blocks cross-site form posts
+  $in = json_decode(file_get_contents('php://input') ?: '{}', true) ?: [];
+}
+$isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
+if ($a !== 'state' && !$isPost) fail('method');
+
+// collection -> module that may edit it
+$COLL_MOD = ['members' => 'mems', 'apps' => 'mems', 'pays' => 'pays', 'events' => 'evm', 'posts' => 'posts', 'learn' => 'learn', 'notes' => 'notif', 'exps' => 'reports', 'staff' => 'staff'];
+$CFG_MOD = ['plans' => 'mship', 'comm' => 'settings', 'set' => 'settings', 'gal' => 'evm'];
+
+function publicState(): array {
+  $c = []; foreach (rows('cfg') as $x) $c[$x['_k']] = $x['v'];
+  $mem = array_values(array_map(fn($m) => ['id' => $m['id'], 'nm' => $m['nm'], 'biz' => $m['biz'], 'cat' => $m['cat'], 'ph' => $m['ph'], 'd' => $m['d'], 'show' => true, 'plan' => $m['plan'], 'since' => $m['since']], array_filter(rows('members'), fn($m) => !empty($m['show']))));
+  $posts = array_values(array_filter(rows('posts'), fn($p) => ($p['st'] ?? '') === 'a'));
+  return ['plans' => $c['plans'] ?? [], 'comm' => $c['comm'] ?? [], 'set' => $c['set'] ?? new stdClass, 'gal' => $c['gal'] ?? [], 'events' => rows('events'), 'members' => $mem, 'posts' => $posts,
+    'apps' => [], 'pays' => [], 'exps' => [], 'learn' => [], 'notes' => [], 'staff' => []];
+}
+
+switch ($a) {
+case 'state': {
+  $s = publicState(); $u = me(); $s['me'] = null;
+  if ($u) {
+    $s['me'] = ['role' => $u['role'], 'login' => $u['login'], 'ref' => $u['ref'], 'perms' => perms()];
+    if ($u['role'] === 'member') {
+      $m = member(); if ($m) { $s['me']['name'] = $m['nm']; $s['members'] = array_values(array_filter($s['members'], fn($x) => $x['id'] !== $m['id'])); $s['members'][] = $m; }
+      $s['pays'] = array_values(array_filter(rows('pays'), fn($p) => $p['m'] === $u['ref']));
+      $s['posts'] = array_values(array_filter(rows('posts'), fn($p) => ($p['st'] ?? '') === 'a' || $p['m'] === $u['ref']));
+      $s['learn'] = rows('learn');
+    } else {
+      $P = perms();
+      if ($u['role'] === 'staff') { $st = doc('staff', $u['ref']); $s['me']['name'] = $st['nm'] ?? $u['login']; } else $s['me']['name'] = 'Admin';
+      $s['members'] = rows('members'); $s['posts'] = rows('posts'); $s['learn'] = rows('learn');
+      if (array_intersect($P, ['mems','dash'])) $s['apps'] = rows('apps');
+      if (array_intersect($P, ['pays','reports','dash','mems'])) $s['pays'] = rows('pays');
+      if (array_intersect($P, ['reports'])) $s['exps'] = rows('exps');
+      if (in_array('notif', $P)) $s['notes'] = rows('notes');
+      if (in_array('staff', $P)) { $s['staff'] = rows('staff'); foreach ($s['staff'] as &$st) { $usr = q('SELECT login FROM users WHERE ref=?', [$st['id']])->fetch(); $st['login'] = $usr['login'] ?? ''; } unset($st); }
+    }
+  }
+  out(['ok' => true] + $s);
+}
+case 'login': {
+  $ip = $_SERVER['REMOTE_ADDR'] ?? '?'; $now = time();
+  q('DELETE FROM attempts WHERE t<?', [$now - 900]);
+  if ((int)q('SELECT COUNT(*) c FROM attempts WHERE ip=?', [$ip])->fetch()['c'] >= 10) fail('too_many', 429);
+  $u = q('SELECT id,pass FROM users WHERE login=?', [normphone(str($in['login'] ?? '', 40))])->fetch();
+  if (!$u || !password_verify((string)($in['password'] ?? ''), $u['pass'])) { q('INSERT INTO attempts(ip,t) VALUES(?,?)', [$ip, $now]); fail('bad_login', 401); }
+  session_regenerate_id(true); $_SESSION['uid'] = $u['id']; out(['ok' => true]);
+}
+case 'logout': { $_SESSION = []; session_destroy(); out(['ok' => true]); }
+case 'password': {
+  $u = me(); if (!$u) fail('login', 401);
+  $row = q('SELECT pass FROM users WHERE id=?', [$u['id']])->fetch();
+  if (!password_verify((string)($in['old'] ?? ''), $row['pass'])) fail('bad_old');
+  $new = (string)($in['new'] ?? ''); if (mb_strlen($new) < 8) fail('short');
+  q('UPDATE users SET pass=? WHERE id=?', [password_hash($new, PASSWORD_DEFAULT), $u['id']]); out(['ok' => true]);
+}
+case 'apply': {
+  $nm = str($in['nm'] ?? '', 80); $ph = str($in['ph'] ?? '', 20); $biz = str($in['biz'] ?? '', 100);
+  if ($nm === '' || $ph === '' || $biz === '') fail('missing');
+  if (count(array_filter(rows('apps'), fn($x) => $x['st'] === 'p')) > 300) fail('busy', 429);
+  $id = nid('a'); put('apps', $id, ['id' => $id, 'nm' => $nm, 'ph' => $ph, 'biz' => $biz, 'cat' => (int)($in['cat'] ?? 0), 'plan' => (int)($in['plan'] ?? 0), 'msg' => str($in['msg'] ?? '', 600), 'st' => 'p', 'dt' => date('Y-m-d')]);
+  out(['ok' => true]);
+}
+// ---- member actions ----
+case 'profile': {
+  $m = member(); if (!$m) fail('login', 401);
+  foreach (['nm' => 80, 'ph' => 20, 'biz' => 100, 'd' => 600] as $k => $n) if (isset($in[$k])) $m[$k] = str($in[$k], $n);
+  if (isset($in['cat'])) $m['cat'] = (int)$in['cat']; if (isset($in['show'])) $m['show'] = (bool)$in['show'];
+  put('members', $m['id'], $m); out(['ok' => true]);
+}
+case 'rsvp': {
+  $m = member(); if (!$m) fail('login', 401);
+  $e = doc('events', str($in['id'] ?? '', 40)); if (!$e) fail('nf', 404);
+  $g = $e['go'] ?? []; $i = array_search($m['id'], $g, true);
+  if ($i === false) $g[] = $m['id']; else array_splice($g, $i, 1);
+  $e['go'] = array_values($g); put('events', $e['id'], $e); out(['ok' => true]);
+}
+case 'paysubmit': {
+  $m = member(); if (!$m) fail('login', 401);
+  $p = doc('pays', str($in['id'] ?? '', 40)); if (!$p || $p['m'] !== $m['id'] || (int)$p['p'] !== 0) fail('nf', 404);
+  $p['p'] = 2; $p['me'] = str($in['me'] ?? '', 20); $p['trx'] = str($in['trx'] ?? '', 40); put('pays', $p['id'], $p); out(['ok' => true]);
+}
+case 'postnew': {
+  $m = member(); if (!$m) fail('login', 401);
+  $t = str($in['t'] ?? '', 800); if ($t === '') fail('missing');
+  $id = nid('b'); put('posts', $id, ['id' => $id, 'm' => $m['id'], 't' => $t, 'st' => 'p', 'dt' => date('Y-m-d')]); out(['ok' => true]);
+}
+// ---- admin / staff ----
+case 'put': {
+  $coll = (string)($in['coll'] ?? ''); $d = $in['data'] ?? null;
+  if ($coll === 'cfg') { $k = (string)($in['id'] ?? ''); if (!isset($CFG_MOD[$k])) fail('bad'); need($CFG_MOD[$k]); put('cfg', $k, ['_k' => $k, 'v' => $d]); out(['ok' => true]); }
+  if (!isset($COLL_MOD[$coll]) || !is_array($d)) fail('bad'); need($COLL_MOD[$coll]);
+  if ($coll === 'staff' && !in_array(me()['role'], ['admin'], true)) { $d['p'] = array_values(array_diff($d['p'] ?? [], ['staff'])); }
+  $id = str($d['id'] ?? '', 40) ?: nid(substr($coll, 0, 1)); $d['id'] = $id; put($coll, $id, $d); out(['ok' => true, 'id' => $id]);
+}
+case 'del': {
+  $coll = (string)($in['coll'] ?? ''); if (!isset($COLL_MOD[$coll])) fail('bad'); need($COLL_MOD[$coll]);
+  $id = str($in['id'] ?? '', 40); del($coll, $id);
+  if ($coll === 'members' || $coll === 'staff') q('DELETE FROM users WHERE ref=?', [$id]);
+  out(['ok' => true]);
+}
+case 'approve': {
+  need('mems'); $ap = doc('apps', str($in['id'] ?? '', 40)); if (!$ap || $ap['st'] !== 'p') fail('nf', 404);
+  $login = normphone($ap['ph']); if ($login === '' || q('SELECT 1 FROM users WHERE login=?', [$login])->fetch()) fail('phone_taken');
+  $id = nid('m'); $mo = date('Y-m');
+  put('members', $id, ['id' => $id, 'nm' => $ap['nm'], 'biz' => $ap['biz'], 'cat' => $ap['cat'], 'plan' => $ap['plan'], 'ph' => $ap['ph'], 'd' => $ap['msg'] ?? '', 'show' => true, 'since' => $mo]);
+  $pid = nid('p'); put('pays', $pid, ['id' => $pid, 'm' => $id, 'mo' => $mo, 'p' => 0, 'me' => '', 'trx' => '']);
+  $ap['st'] = 'a'; put('apps', $ap['id'], $ap);
+  $pw = genpw(); q('INSERT INTO users(id,login,pass,role,ref) VALUES(?,?,?,?,?)', [nid('u'), $login, password_hash($pw, PASSWORD_DEFAULT), 'member', $id]);
+  out(['ok' => true, 'login' => $login, 'password' => $pw]);
+}
+case 'resetpw': {
+  $ref = str($in['id'] ?? '', 40); $isStaff = (bool)doc('staff', $ref); need($isStaff ? 'staff' : 'mems');
+  if ($isStaff && me()['role'] !== 'admin') fail('forbidden', 403);
+  $u = q('SELECT id,login FROM users WHERE ref=?', [$ref])->fetch();
+  $pw = genpw();
+  if ($u) q('UPDATE users SET pass=? WHERE id=?', [password_hash($pw, PASSWORD_DEFAULT), $u['id']]);
+  else { $m = doc('members', $ref); if (!$m) fail('nf', 404); $login = normphone($m['ph']); if (q('SELECT 1 FROM users WHERE login=?', [$login])->fetch()) fail('phone_taken'); q('INSERT INTO users(id,login,pass,role,ref) VALUES(?,?,?,?,?)', [nid('u'), $login, password_hash($pw, PASSWORD_DEFAULT), 'member', $ref]); $u = ['login' => $login]; }
+  out(['ok' => true, 'login' => $u['login'], 'password' => $pw]);
+}
+case 'staffadd': {
+  if ((me()['role'] ?? '') !== 'admin') fail('forbidden', 403);
+  $login = normphone(str($in['login'] ?? '', 40)); if ($login === '') fail('missing');
+  if (q('SELECT 1 FROM users WHERE login=?', [$login])->fetch()) fail('phone_taken');
+  $id = nid('s'); put('staff', $id, ['id' => $id, 'nm' => str($in['nm'] ?? '', 80), 'role' => str($in['role'] ?? '', 60), 'p' => ['dash']]);
+  $pw = genpw(); q('INSERT INTO users(id,login,pass,role,ref) VALUES(?,?,?,?,?)', [nid('u'), $login, password_hash($pw, PASSWORD_DEFAULT), 'staff', $id]);
+  out(['ok' => true, 'login' => $login, 'password' => $pw]);
+}
+default: fail('unknown', 404);
+}

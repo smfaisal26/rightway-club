@@ -194,6 +194,9 @@ tr:last-child td{border-bottom:0}
 .side{background:linear-gradient(180deg,#4a0f1d,var(--dm))}
 .filters input,.filters select{box-shadow:var(--sh)}
 @media(prefers-reduced-motion:reduce){.btn,.grid>div,.card,.plan{transition:none}.grid>div:hover,.card:hover,.plan:hover,.btn:hover{transform:none}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--dm);color:#fff;padding:12px 20px;border-radius:999px;box-shadow:var(--sh);z-index:20;max-width:90vw}
+.e{color:#c0213b;margin:0;min-height:1em}
+.login{max-width:440px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -245,7 +248,6 @@ tr:last-child td{border-bottom:0}
   <div class="vals" id="vals"></div>
  </div>
  <div class="com"><h3 data-t="comm">পরিচালনা কমিটি</h3><div class="cm" id="comm"></div></div>
- <p class="note" data-t="nsample">লেখা ও নাম নমুনা; আসল তথ্য দিলে বসানো হবে।</p>
 </div></section>
 
 <section id="membership" class="band"><div class="wrap">
@@ -274,14 +276,12 @@ tr:last-child td{border-bottom:0}
  <div class="head"><h2 data-t="events">ইভেন্ট</h2><p data-t="evp">সদস্য ও অতিথিদের জন্য নিয়মিত মিটআপ ও সেমিনার।</p></div>
  <div class="tabs" id="evtabs"><button data-k="up" aria-pressed="true" data-t="up">আসন্ন</button><button data-k="past" aria-pressed="false" data-t="past">আগের</button></div>
  <div id="evs"></div>
- <p class="note" data-t="nev">ইভেন্টগুলো নমুনা।</p>
 </div></section>
 
 <section id="directory" class="band"><div class="wrap">
  <div class="head"><h2 data-t="dir">মেম্বার ডিরেক্টরি</h2><p data-t="dirp">আমাদের সদস্যদের ব্যবসা খুঁজুন ও সরাসরি যোগাযোগ করুন।</p></div>
  <div class="filters"><input id="dq" placeholder="নাম বা ব্যবসা খুঁজুন" aria-label="Search"><select id="dc" aria-label="Category"></select></div>
  <div class="dir" id="dirl"></div>
- <p class="note" data-t="ndir">সদস্যদের তালিকা নমুনা।</p>
 </div></section>
 
 <section id="posts" class="band dark"><div class="wrap">
@@ -298,7 +298,6 @@ tr:last-child td{border-bottom:0}
  <div class="ct">
   <h2 data-t="contact">যোগাযোগ</h2>
   <div id="ctl" class="ct" style="gap:16px"></div>
-  <p class="note" data-t="nct">যোগাযোগের তথ্য নমুনা।</p>
  </div>
  <div>
   <svg class="map" viewBox="0 0 600 340" role="img" aria-label="Map placeholder">
@@ -316,19 +315,29 @@ tr:last-child td{border-bottom:0}
 </div>
 
 <div id="member" hidden>
- <div class="demo" data-t="demo">ডেমো প্যানেল: সব ডেটা শুধু এই ব্রাউজারে থাকে। লাইভ সাইটে আসল লগইন (মোবাইল OTP) ও ডেটাবেস যুক্ত হবে।</div>
- <div id="mlogin" class="band"><div class="login">
+ <div id="mlogin" class="band"><form class="login box" id="mlf">
   <h2 data-t="mlogin">মেম্বার লগইন</h2>
-  <label><span data-t="pickm">ডেমোর জন্য একজন সদস্য বেছে নিন</span><select id="mpick"></select></label>
-  <button class="btn" id="mgo" data-t="login">লগইন</button>
- </div></div>
+  <p class="mut" id="masadmin" hidden><span data-t="asadmin"></span> <a href="#admin" data-t="admin"></a></p>
+  <label><span data-t="luser"></span><input id="ml-u" required autocomplete="username" inputmode="tel"></label>
+  <label><span data-t="lpass"></span><input id="ml-p" type="password" required autocomplete="current-password"></label>
+  <p class="e" id="ml-e" role="alert"></p>
+  <button class="btn" data-t="lin">লগইন</button>
+  <p class="note" data-t="mlhint"></p>
+ </form></div>
  <div id="mpanel" class="panel" hidden><aside class="side" id="mside"></aside><div class="main" id="mmain"></div></div>
 </div>
 
 <div id="admin" hidden>
- <div class="demo" data-t="demo">ডেমো প্যানেল: সব ডেটা শুধু এই ব্রাউজারে থাকে। লাইভ সাইটে আসল লগইন (মোবাইল OTP) ও ডেটাবেস যুক্ত হবে।</div>
- <div class="panel"><aside class="side" id="aside"></aside><div class="main" id="amain"></div></div>
+ <div id="alogin" class="band"><form class="login box" id="alf">
+  <h2 data-t="alogin">অ্যাডমিন লগইন</h2>
+  <label><span data-t="luser"></span><input id="al-u" required autocomplete="username"></label>
+  <label><span data-t="lpass"></span><input id="al-p" type="password" required autocomplete="current-password"></label>
+  <p class="e" id="al-e" role="alert"></p>
+  <button class="btn" data-t="lin">লগইন</button>
+ </form></div>
+ <div id="apanel" class="panel" hidden><aside class="side" id="aside"></aside><div class="main" id="amain"></div></div>
 </div>
+<div id="toast" role="status" hidden></div>
 
 <script>
 {
@@ -344,7 +353,7 @@ comm:['পরিচালনা কমিটি','Executive committee'],nsample:
 memb:['মেম্বারশিপ','Membership'],membp:['ক্লাবে যোগ দিলে আপনি যা পাবেন।','What you get as a member.'],nfee:['প্যাকেজ ও ফি অ্যাডমিন প্যানেল থেকে ঠিক করা হয়।','Plans and fees are set from the admin panel.'],
 applyp:['ফর্মটি পূরণ করুন, অ্যাডমিন অনুমোদন দিলে আপনাকে জানানো হবে।','Fill in the form; we will contact you once an admin approves it.'],
 fname:['পূর্ণ নাম','Full name'],fphone:['মোবাইল নম্বর','Mobile number'],fbiz:['ব্যবসার নাম','Business name'],fcat:['ব্যবসার ধরন','Business type'],fplan:['প্যাকেজ','Plan'],fmsg:['আপনার সম্পর্কে কিছু লিখুন','Tell us about yourself'],submit:['আবেদন জমা দিন','Submit application'],
-jok:['ধন্যবাদ! আবেদনটি অ্যাডমিন প্যানেলে জমা হয়েছে (ডেমো: শুধু এই ব্রাউজারে)।','Thank you! Your application reached the admin panel (demo: this browser only).'],
+jok:['ধন্যবাদ! আবেদন জমা হয়েছে। অনুমোদন হলে আমরা যোগাযোগ করব।','Thank you! Your application is in. We will contact you once it is approved.'],
 events:['ইভেন্ট','Events'],evp:['সদস্য ও অতিথিদের জন্য নিয়মিত মিটআপ ও সেমিনার।','Regular meetups and seminars for members and guests.'],up:['আসন্ন','Upcoming'],past:['আগের','Past'],nev:['ইভেন্টগুলো নমুনা।','Events are samples.'],
 dir:['মেম্বার ডিরেক্টরি','Member directory'],dirp:['আমাদের সদস্যদের ব্যবসা খুঁজুন ও সরাসরি যোগাযোগ করুন।','Find member businesses and contact them directly.'],ndir:['সদস্যদের তালিকা নমুনা।','Member listings are samples.'],
 gal:['গ্যালারি','Gallery'],galp:['আমাদের আয়োজনের কিছু মুহূর্ত। ছবি ও ভিডিও অ্যাডমিন প্যানেল থেকে যোগ হবে।','Moments from our events. Photos and videos are added from the admin panel.'],
@@ -392,37 +401,28 @@ notifnote:['ডেমো: বার্তা আসলে পাঠানো হ
 addexp:['ব্যয় যোগ করুন','Add expense'],item:['খাত','Item'],role:['রোল','Role'],perms:['অনুমতি','Permissions'],addstaff:['স্টাফ যোগ করুন','Add staff'],
 sitename:['ক্লাবের নাম','Club name'],email:['ইমেইল','Email'],otp:['লগইন: মোবাইল OTP','Login: mobile OTP'],yes:['হ্যাঁ','Yes'],
 nopost:['এখনো কোনো পোস্ট নেই।','No posts yet.'],by:['','by']});
+Object.assign(D,{lin:['লগইন','Log in'],luser:['মোবাইল নম্বর বা ইউজারনেম','Mobile number or username'],lpass:['পাসওয়ার্ড','Password'],
+alogin:['অ্যাডমিন লগইন','Admin login'],bad_login:['মোবাইল/ইউজারনেম বা পাসওয়ার্ড ভুল।','Wrong login or password.'],too_many:['অনেকবার ভুল হয়েছে। ১৫ মিনিট পরে চেষ্টা করুন।','Too many tries. Try again in 15 minutes.'],
+neterr:['সার্ভারে সমস্যা হয়েছে, আবার চেষ্টা করুন।','Server problem, please try again.'],phone_taken:['এই মোবাইল নম্বরে আগেই অ্যাকাউন্ট আছে।','An account already uses this number.'],forbidden:['এই কাজের অনুমতি নেই।','Not allowed.'],
+pw:['পাসওয়ার্ড বদলান','Change password'],oldpw:['বর্তমান পাসওয়ার্ড','Current password'],newpw:['নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)','New password (min 8 characters)'],bad_old:['বর্তমান পাসওয়ার্ড ভুল।','Current password is wrong.'],short:['পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের দিন।','Use at least 8 characters.'],
+creds:['লগইন তথ্য (একবারই দেখানো হচ্ছে, সদস্যকে পাঠিয়ে দিন)','Login details (shown once, send them to the person)'],resetpw:['নতুন পাসওয়ার্ড','New password'],lid:['লগইন আইডি','Login ID'],
+mlhint:['অনুমোদনের পর অ্যাডমিন আপনাকে পাসওয়ার্ড পাঠাবেন।','The admin sends your password after approval.'],asadmin:['আপনি অ্যাডমিন হিসেবে লগইন আছেন।','You are logged in as admin.'],
+noev:['শীঘ্রই নতুন ইভেন্ট আসছে।','New events coming soon.'],nodir:['এখনো কোনো সদস্য তালিকায় নেই।','No members listed yet.'],nogal:['শীঘ্রই ছবি যোগ হবে।','Photos coming soon.'],loading:['লোড হচ্ছে…','Loading…'],
+notifnote:['এখনো SMS/ইমেইল সার্ভিস যুক্ত হয়নি, তাই বার্তা শুধু ইতিহাসে জমা থাকে, কাউকে পাঠানো হয় না।','No SMS/email service is connected yet, so messages are only logged, not sent.'],queued:['ইতিহাসে জমা হয়েছে (পাঠানো হয়নি)','Logged (not sent)']});
 D.nav.splice(4,0,['posts','বিজনেস পোস্ট','Posts']);
 const MODS=['dash','mems','mship','pays','evm','posts','learn','notif','reports','staff','settings'];
-const SEED=()=>({
- plans:[{n:{bn:'সাধারণ সদস্য',en:'General'},fee:500,mo:12},{n:{bn:'প্রিমিয়াম সদস্য',en:'Premium'},fee:1500,mo:12},{n:{bn:'কর্পোরেট সদস্য',en:'Corporate'},fee:5000,mo:12}],
- members:[
-  {id:'m1',nm:'রাকিব হাসান',biz:'হাসান ফ্যাশন হাউস',cat:0,plan:1,ph:'01700-000001',d:'ছেলেদের পাঞ্জাবি ও শার্ট, পাইকারি ও খুচরা।',show:true,since:'2026-02'},
-  {id:'m2',nm:'নুসরাত জাহান',biz:'ঘরোয়া কিচেন',cat:1,plan:0,ph:'01700-000002',d:'হোম-মেড খাবার ও অফিস লাঞ্চ ডেলিভারি।',show:true,since:'2026-03'},
-  {id:'m3',nm:'তানভীর আহমেদ',biz:'ক্লিকস্টার ডিজিটাল',cat:2,plan:1,ph:'01700-000003',d:'ওয়েবসাইট, ফেসবুক মার্কেটিং ও ভিডিও কনটেন্ট।',show:true,since:'2026-01'},
-  {id:'m4',nm:'সাবরিনা ইসলাম',biz:'গ্লো হার্বাল',cat:4,plan:0,ph:'01700-000004',d:'হার্বাল স্কিনকেয়ার ও হেয়ার কেয়ার পণ্য।',show:true,since:'2025-11'},
-  {id:'m5',nm:'মাহমুদুল করিম',biz:'করিম ট্রেডার্স',cat:3,plan:2,ph:'01700-000005',d:'ইলেকট্রনিক্স এক্সেসরিজ আমদানি ও সাপ্লাই।',show:true,since:'2026-04'}],
- apps:[{id:'a1',nm:'ফারহানা আক্তার',biz:'ফারহানা বুটিক',cat:0,plan:0,ph:'01700-000011',msg:'অনলাইন বুটিক চালাই, নেটওয়ার্কিং চাই।',st:'p'}],
- events:[
-  {id:'e1',dt:'2027-01-16',t:{bn:'মাসিক বিজনেস মিটআপ',en:'Monthly business meetup'},d:{bn:'সদস্যদের পরিচিতি, অভিজ্ঞতা বিনিময় ও নেটওয়ার্কিং।',en:'Introductions, experience sharing and networking.'},k:{bn:'মিটআপ',en:'Meetup'},go:['m1','m3']},
-  {id:'e2',dt:'2027-02-06',t:{bn:'ডিজিটাল মার্কেটিং ওয়ার্কশপ',en:'Digital marketing workshop'},d:{bn:'ফেসবুক পেজ ও কনটেন্ট দিয়ে কীভাবে বিক্রি বাড়াবেন।',en:'Grow sales with your Facebook page and content.'},k:{bn:'ওয়ার্কশপ',en:'Workshop'},go:['m2']},
-  {id:'e3',dt:'2027-02-20',t:{bn:'নতুন উদ্যোক্তাদের মেন্টরশিপ ডে',en:'Mentorship day for new founders'},d:{bn:'অভিজ্ঞ ব্যবসায়ীদের সাথে ওয়ান-টু-ওয়ান সেশন।',en:'One-to-one sessions with experienced owners.'},k:{bn:'মেন্টরশিপ',en:'Mentorship'},go:[]},
-  {id:'e4',dt:'2026-11-21',t:{bn:'বিজনেস নেটওয়ার্কিং নাইট',en:'Business networking night'},d:{bn:'সদস্য ও অতিথিদের নিয়ে সন্ধ্যার আয়োজন।',en:'An evening with members and guests.'},k:{bn:'মিটআপ',en:'Meetup'},go:['m1','m2','m4']},
-  {id:'e5',dt:'2026-10-10',t:{bn:'ই-কমার্স সেমিনার',en:'E-commerce seminar'},d:{bn:'অনলাইন বিক্রি, ডেলিভারি ও পেমেন্ট নিয়ে আলোচনা।',en:'Online selling, delivery and payments.'},k:{bn:'সেমিনার',en:'Seminar'},go:['m3','m5']}],
- pays:[['m1','2026-10',1],['m1','2026-11',1],['m1','2026-12',1],['m2','2026-10',1],['m2','2026-11',1],['m2','2026-12',2,'bKash','8KX29TQ1'],['m3','2026-11',1],['m3','2026-12',1],['m4','2026-11',0],['m4','2026-12',0],['m5','2026-10',1],['m5','2026-11',1],['m5','2026-12',2,'Nagad','N7731045']].map(([m,mo,p,me,trx],i)=>({id:'p'+i,m,mo,p,me:me||(p?'bKash':''),trx:trx||''})),
- exps:[{id:'x1',mo:'2026-10',it:'ভেন্যু ভাড়া',a:6000},{id:'x2',mo:'2026-11',it:'ইভেন্ট নাস্তা',a:4500},{id:'x3',mo:'2026-11',it:'ভেন্যু ভাড়া',a:6000},{id:'x4',mo:'2026-12',it:'ফেসবুক বুস্ট',a:2000}],
- posts:[{id:'b1',m:'m1',t:'শীতের নতুন কালেকশন, সদস্যদের জন্য ১৫% ছাড়',st:'a',dt:'2026-12-02'},{id:'b2',m:'m3',t:'ছোট ব্যবসার জন্য ফ্রি ফেসবুক পেজ অডিট, এ মাসে ১০ জন',st:'a',dt:'2026-12-05'},{id:'b3',m:'m4',t:'হার্বাল পণ্যের জন্য ডিস্ট্রিবিউটর খুঁজছি',st:'p',dt:'2026-12-10'}],
- learn:[{id:'l1',t:{bn:'অনলাইন ব্যবসা',en:'Online business'},v:[{t:'ফেসবুক পেজ থেকে প্রথম বিক্রি',u:''},{t:'ডেলিভারি ও ক্যাশ অন ডেলিভারি ম্যানেজ করা',u:''}]},{id:'l2',t:{bn:'AI',en:'AI'},v:[{t:'ব্যবসায় AI দিয়ে কনটেন্ট লেখা',u:''},{t:'AI দিয়ে প্রোডাক্ট ছবি তৈরি',u:''}]},{id:'l3',t:{bn:'হিসাব ও ফাইন্যান্স',en:'Accounts & finance'},v:[{t:'ছোট ব্যবসার সহজ হিসাব রাখা',u:''}]}],
- notes:[],
- comm:COMM.map(c=>({r:c[0],nm:''})),
- staff:[{id:'s1',nm:'সভাপতি',role:'Super admin',p:MODS.slice()},{id:'s2',nm:'কোষাধ্যক্ষ',role:'Accounts',p:['dash','pays','reports']},{id:'s3',nm:'ইভেন্ট টিম',role:'Events',p:['dash','evm','learn','notif']}],
- set:{name:'RIGHTWAY CLUB',phone:'01X-XXXX-XXXX',wa:'01X-XXXX-XXXX',email:'info@rightwayclub.example',fb:'facebook.com/rightwayclub',addr:'ঢাকা, বাংলাদেশ',otp:true},
- gal:[{bn:'বিজনেস নেটওয়ার্কিং নাইট',en:'Business networking night'},{bn:'ই-কমার্স সেমিনার',en:'E-commerce seminar'},{bn:'মাসিক মিটআপ',en:'Monthly meetup'},{bn:'নতুন সদস্য বরণ',en:'Welcoming new members'},{bn:'ওয়ার্কশপ সেশন',en:'Workshop session'},{bn:'কমিটি মিটিং',en:'Committee meeting'}]
-});
-let S;try{S=JSON.parse(localStorage.getItem('rw-demo2'))}catch(e){}
-if(!S||!S.plans)S=SEED();
-if(!S.comm)S.comm=SEED().comm;
-const save=()=>{try{localStorage.setItem('rw-demo2',JSON.stringify(S))}catch(e){}};
+let S={plans:[],comm:[],set:{name:'RIGHTWAY CLUB'},gal:[],events:[],members:[],posts:[],apps:[],pays:[],exps:[],learn:[],notes:[],staff:[]},ME=null,flash='';
+async function api(a,body){
+ const r=await fetch('api.php?a='+a,body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-RW':'1'},body:JSON.stringify(body)});
+ let j={};try{j=await r.json()}catch(e){}
+ if(!r.ok||!j.ok)throw new Error(j.error||'neterr');return j}
+const errT=m=>D[m]?tx(m):tx('neterr');
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,4500)}
+async function load(){try{const j=await api('state');for(const k in S)if(j[k]!==undefined&&j[k]!==null)S[k]=j[k];if(Array.isArray(S.set))S.set={};ME=j.me}catch(e){console.warn(e)}renderAll()}
+async function act(fn){try{await fn();await load()}catch(e){toast(errT(e.message))}}
+const put=(coll,data,id)=>api('put',{coll,data,id});
+const delD=(coll,id)=>api('del',{coll,id});
+function renderAll(){renderSite();route()}
 const today=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const cur=today.slice(0,7);
 const fmtD=s=>{const[y,m,d]=s.split('-');return bnD(+d)+' '+MON[L][+m-1]+' '+bnD(y)};
@@ -455,156 +455,173 @@ function renderSite(){
  const dc=$('dc').value;$('dc').innerHTML=`<option value="">${tx('all')}</option>`+opts(CATS,dc);
  $('dq').placeholder=tx('search');
  const list=evk==='up'?S.events.filter(e=>e.dt>=today).sort((a,b)=>a.dt<b.dt?-1:1):S.events.filter(e=>e.dt<today).sort((a,b)=>a.dt<b.dt?1:-1);
- $('evs').innerHTML=list.map(e=>{const[,m,d]=e.dt.split('-');return `<div class="ev"><div class="dt"><b>${bnD(+d)}</b><span>${MON[L][+m-1]} ${bnD(e.dt.slice(0,4))}</span></div><div><h3>${esc(val(e.t))}</h3><p>${esc(val(e.d))}</p></div><span class="tag">${esc(val(e.k))}</span></div>`}).join('')||`<p class="note">—</p>`;
+ $('evs').innerHTML=list.map(e=>{const[,m,d]=e.dt.split('-');return `<div class="ev"><div class="dt"><b>${bnD(+d)}</b><span>${MON[L][+m-1]} ${bnD(e.dt.slice(0,4))}</span></div><div><h3>${esc(val(e.t))}</h3><p>${esc(val(e.d))}</p></div><span class="tag">${esc(val(e.k))}</span></div>`}).join('')||`<p class="note">${tx('noev')}</p>`;
  renderDir();
  const ap=S.posts.filter(p=>p.st==='a').sort((a,b)=>a.dt<b.dt?1:-1);
  $('postl').innerHTML=ap.map(p=>{const m=mem(p.m);return `<div class="card"><div class="top"><span class="av">${ini(m?.biz||'?')}</span><span><h3>${esc(m?.biz||'')}</h3><small>${esc(m?.nm||'')} · ${fmtD(p.dt)}</small></span></div><p>${esc(p.t)}</p></div>`}).join('')||`<p>${tx('nopost')}</p>`;
- $('gal').innerHTML=S.gal.map((g,i)=>`<figure>${photo(i)}<figcaption>${esc(val(g))}</figcaption></figure>`).join('');
- const st=S.set;
- $('ctl').innerHTML=[['phone',st.phone],['WhatsApp',st.wa],['email',st.email],['fb',st.fb],['addr',st.addr]].map(r=>`<div><span>${esc(tx(r[0]))}</span>${esc(r[1])}</div>`).join('');
+ $('gal').innerHTML=S.gal.map((g,i)=>`<figure>${photo(i)}<figcaption>${esc(val(g))}</figcaption></figure>`).join('')||`<p class="mut">${tx('nogal')}</p>`;
+ const st=S.set||{};
+ $('ctl').innerHTML=[['phone',st.phone],['WhatsApp',st.wa],['email',st.email],['fb',st.fb],['addr',st.addr]].filter(r=>r[1]).map(r=>`<div><span>${esc(tx(r[0]))}</span>${esc(r[1])}</div>`).join('');
 }
 function photo(i){const h=[['#6e1428','#e2c26a'],['#3e0a16','#c9a13b'],['#f3e3c4','#6e1428']][i%3];return `<svg viewBox="0 0 220 150" aria-hidden="true"><rect width="220" height="150" fill="${h[0]}"/><rect x="20" y="95" width="180" height="12" fill="${h[1]}" opacity=".25"/>${[40,80,120,160].map((x,j)=>`<circle cx="${x+(i%2)*10}" cy="${70-(j%2)*6}" r="13" fill="${h[1]}"/><path d="M${x+(i%2)*10-17} ${120-(j%2)*6} q17 -40 34 0z" fill="${h[1]}"/>`).join('')}</svg>`}
 const thumb=`<svg viewBox="0 0 120 68" aria-hidden="true"><rect width="120" height="68" fill="#3e0a16"/><circle cx="60" cy="34" r="18" fill="#c9a13b"/><path d="M54 25 L70 34 L54 43Z" fill="#111"/></svg>`;
 function renderDir(){
  const q=$('dq').value.trim().toLowerCase(),c=$('dc').value;
  const l=S.members.filter(m=>m.show&&(c===''||m.cat==c)&&(!q||(m.nm+m.biz+m.d).toLowerCase().includes(q)));
- $('dirl').innerHTML=l.map(m=>`<div class="card"><div class="top"><span class="av">${ini(m.biz)}</span><span><h3>${esc(m.biz)}</h3><small>${esc(m.nm)} · ${T(CATS[m.cat])}</small></span></div><p>${esc(m.d)}</p><small>${tx('phone')}: ${esc(m.ph)}</small></div>`).join('')||`<p class="mut">—</p>`;
+ $('dirl').innerHTML=l.map(m=>`<div class="card"><div class="top"><span class="av">${ini(m.biz)}</span><span><h3>${esc(m.biz)}</h3><small>${esc(m.nm)} · ${T(CATS[m.cat])}</small></span></div><p>${esc(m.d)}</p><small>${tx('phone')}: ${esc(m.ph)}</small></div>`).join('')||`<p class="mut">${tx('nodir')}</p>`;
 }
 $('dq').addEventListener('input',renderDir);$('dc').addEventListener('change',renderDir);
 $('evtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;evk=b.dataset.k;for(const x of $('evtabs').children)x.setAttribute('aria-pressed',x===b);renderSite()});
 $('plans').addEventListener('click',e=>{const a=e.target.closest('[data-p]');if(a){e.preventDefault();$('j-pk').value=a.dataset.p;$('jf').scrollIntoView()}});
-$('jf').addEventListener('submit',e=>{e.preventDefault();S.apps.push({id:'a'+Date.now(),nm:$('j-nm').value,ph:$('j-ph').value,biz:$('j-biz').value,cat:+$('j-cat').value,plan:+$('j-pk').value,msg:$('j-msg').value,st:'p'});save();$('jf').reset();$('jf').hidden=true;$('jok').hidden=false});
+$('jf').addEventListener('submit',async e=>{e.preventDefault();try{await api('apply',{nm:$('j-nm').value,ph:$('j-ph').value,biz:$('j-biz').value,cat:+$('j-cat').value,plan:+$('j-pk').value,msg:$('j-msg').value});$('jf').reset();$('jf').hidden=true;$('jok').hidden=false}catch(x){toast(errT(x.message))}});
 
 function sideHTML(items,cur,who){return `<div class="who">${who}</div>`+items.map(k=>`<button data-k="${k}" aria-current="${k===cur}">${tx(k)}</button>`).join('')+`<button data-k="_site">${tx('site')}</button>`}
 function learnHTML(admin){return S.learn.map((t,ti)=>`<div class="box"><div class="row" style="justify-content:space-between"><h3>${esc(val(t.t))}</h3><span class="mut">${bnD(t.v.length)} ${tx('videos')}</span></div>${t.v.map((v,vi)=>`<div class="vid">${thumb}<div class="row" style="justify-content:space-between"><b>${esc(v.t)}</b><span class="row">${ytOk(v.u)?`<a class="btn s" href="${esc(v.u)}" target="_blank" rel="noopener">${tx('watch')}</a>`:`<span class="mut" style="font-size:14px">${L==='bn'?'লিংক যোগ হবে':'Link to add'}</span>`}${admin?`<button class="btn o s" data-dv="${ti}.${vi}">${tx('del')}</button>`:''}</span></div></div>`).join('')}</div>`).join('')}
 
 /* member panel */
-let me=null,mtab='dash';
-try{me=sessionStorage.getItem('rw-me')}catch(e){}
+let mtab='dash';
+const pwForm=()=>`<form class="f box" id="pwf"><h3 class="full">${tx('pw')}</h3><label>${tx('oldpw')}<input id="pw-o" type="password" required autocomplete="current-password"></label><label>${tx('newpw')}<input id="pw-n" type="password" minlength="8" required autocomplete="new-password"></label><div class="full row"><button class="btn">${tx('save')}</button><span class="mut" id="pw-ok"></span></div></form>`;
 function renderMember(){
- $('mpick').innerHTML=S.members.map(m=>`<option value="${m.id}">${esc(m.nm)} (${esc(m.biz)})</option>`).join('');
- const m=me&&mem(me);
- $('mlogin').hidden=!!m;$('mpanel').hidden=!m;if(!m)return;
+ const m=ME&&ME.role==='member'&&mem(ME.ref);
+ $('mlogin').hidden=!!m;$('mpanel').hidden=!m;
+ $('masadmin').hidden=!(ME&&ME.role!=='member');
+ if(!m)return;
  $('mside').innerHTML=sideHTML(['dash','profile','myev','myfee','posts','learn'],mtab,esc(m.nm))+`<button data-k="_out">${tx('logout')}</button>`;
  const P=PL(m.plan),myp=S.pays.filter(p=>p.m===m.id).sort((a,b)=>a.mo<b.mo?1:-1),dueN=myp.filter(p=>p.p===0).length,ex=exp(m);
  const up=S.events.filter(e=>e.dt>=today).sort((a,b)=>a.dt<b.dt?-1:1);
  let h='';
  if(mtab==='dash')h=`<h2>${tx('welcome')}, ${esc(m.nm)}</h2>
-  <div class="mcard"><span style="color:var(--y2);font-weight:700">${esc(S.set.name)} · ${tx('card')}</span><b>${esc(m.nm)}</b><span>${esc(m.biz)}</span><span>${esc(val(P.n))} · ${tx('expires')}: ${fmtM(ex)}</span></div>
-  <div class="kpi"><div><b>${bnD(S.events.filter(e=>e.go.includes(m.id)&&e.dt>=today).length)}</b><span>${tx('myev')}</span></div><div><b>${tk(dueN*P.fee)}</b><span>${tx('totaldue')}</span></div><div><b>${ex>=cur?tx('active'):tx('expired')}</b><span>${tx('status')}</span></div></div>`;
+  <div class="mcard"><span style="color:var(--y2);font-weight:700">${esc(S.set.name||'RIGHTWAY CLUB')} · ${tx('card')}</span><b>${esc(m.nm)}</b><span>${esc(m.biz)}</span><span>${esc(val(P.n))} · ${tx('expires')}: ${fmtM(ex)}</span></div>
+  <div class="kpi"><div><b>${bnD(S.events.filter(e=>(e.go||[]).includes(m.id)&&e.dt>=today).length)}</b><span>${tx('myev')}</span></div><div><b>${tk(dueN*P.fee)}</b><span>${tx('totaldue')}</span></div><div><b>${ex>=cur?tx('active'):tx('expired')}</b><span>${tx('status')}</span></div></div>`;
  if(mtab==='profile')h=`<h2>${tx('profile')}</h2><form class="f box" id="pf">
   <label>${tx('name')}<input id="p-nm" value="${esc(m.nm)}"></label><label>${tx('phone')}<input id="p-ph" value="${esc(m.ph)}"></label>
   <label>${tx('biz')}<input id="p-biz" value="${esc(m.biz)}"></label><label>${tx('type')}<select id="p-cat">${opts(CATS,m.cat)}</select></label>
   <label class="full">${tx('desc')}<textarea id="p-d">${esc(m.d)}</textarea></label>
   <label class="full chk"><input type="checkbox" id="p-show"${m.show?' checked':''}>${tx('show')}</label>
-  <div class="full row"><button class="btn">${tx('save')}</button><span id="p-ok" class="mut"></span></div></form>`;
- if(mtab==='myev')h=`<h2>${tx('myev')}</h2>`+up.map(e=>{const g=e.go.includes(m.id);return `<div class="box" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><div><h3>${esc(val(e.t))}</h3><p class="mut">${fmtD(e.dt)} · ${bnD(e.go.length)} ${tx('going')}</p></div><button class="btn${g?'':' o'}" data-rsvp="${e.id}">${tx(g?'unrsvp':'rsvp')}</button></div>`}).join('');
- if(mtab==='myfee'){const d=myp.filter(p=>p.p===0);h=`<h2>${tx('myfee')}</h2>`+(d.length?`<form class="f box" id="payf"><h3 class="full">${tx('paynow')}</h3><label>${tx('month')}<select id="pay-id">${d.map(p=>`<option value="${p.id}">${fmtM(p.mo)} · ${tk(P.fee)}</option>`).join('')}</select></label><label>${tx('method')}<select id="pay-me"><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Cash</option></select></label><label class="full">${tx('trx')}<input id="pay-trx" required></label><div class="full"><button class="btn">${tx('paynow')}</button></div></form>`:'')+tbl(['month','amount','method','status'],myp.map(p=>{const k=payK(p);return `<tr><td>${fmtM(p.mo)}</td><td>${tk(P.fee)}</td><td>${esc(p.me||'')}</td><td>${stB(k[0],k[1])}</td></tr>`}))}
- if(mtab==='posts'){const mine=S.posts.filter(p=>p.m===m.id);h=`<h2>${tx('posts')}</h2><form class="box" id="postf"><label>${tx('newpost')}<textarea id="post-t" required></textarea></label><div><button class="btn">${tx('sendrev')}</button></div></form>`+tbl(['date','body','status'],mine.map(p=>`<tr><td>${fmtD(p.dt)}</td><td>${esc(p.t)}</td><td>${stB(p.st==='a'?'approved':p.st==='r'?'rejected':'pending',p.st==='a')}</td></tr>`))}
+  <div class="full row"><button class="btn">${tx('save')}</button><span id="p-ok" class="mut"></span></div></form>`+pwForm();
+ if(mtab==='myev')h=`<h2>${tx('myev')}</h2>`+(up.map(e=>{const g=(e.go||[]).includes(m.id);return `<div class="box" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><div><h3>${esc(val(e.t))}</h3><p class="mut">${fmtD(e.dt)} · ${bnD((e.go||[]).length)} ${tx('going')}</p></div><button class="btn${g?'':' o'}" data-rsvp="${esc(e.id)}">${tx(g?'unrsvp':'rsvp')}</button></div>`}).join('')||`<p class="mut">${tx('noev')}</p>`);
+ if(mtab==='myfee'){const d=myp.filter(p=>p.p===0);h=`<h2>${tx('myfee')}</h2>`+(d.length?`<form class="f box" id="payf"><h3 class="full">${tx('paynow')}</h3><label>${tx('month')}<select id="pay-id">${d.map(p=>`<option value="${esc(p.id)}">${fmtM(p.mo)} · ${tk(P.fee)}</option>`).join('')}</select></label><label>${tx('method')}<select id="pay-me"><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Cash</option></select></label><label class="full">${tx('trx')}<input id="pay-trx" required></label><div class="full"><button class="btn">${tx('paynow')}</button></div></form>`:'')+tbl(['month','amount','method','status'],myp.map(p=>{const k=payK(p);return `<tr><td>${fmtM(p.mo)}</td><td>${tk(P.fee)}</td><td>${esc(p.me||'')}</td><td>${stB(k[0],k[1])}</td></tr>`}))}
+ if(mtab==='posts'){const mine=S.posts.filter(p=>p.m===m.id);h=`<h2>${tx('posts')}</h2><form class="box" id="postf"><label>${tx('newpost')}<textarea id="post-t" required maxlength="800"></textarea></label><div><button class="btn">${tx('sendrev')}</button></div></form>`+tbl(['date','body','status'],mine.map(p=>`<tr><td>${fmtD(p.dt)}</td><td>${esc(p.t)}</td><td>${stB(p.st==='a'?'approved':p.st==='r'?'rejected':'pending',p.st==='a')}</td></tr>`))}
  if(mtab==='learn')h=`<h2>${tx('learn')}</h2>`+learnHTML(false);
  $('mmain').innerHTML=h;
 }
-$('mgo').addEventListener('click',()=>{me=$('mpick').value;try{sessionStorage.setItem('rw-me',me)}catch(e){}mtab='dash';renderMember()});
+async function doLogin(e,uid,pid,eid){e.preventDefault();$(eid).textContent='';try{await api('login',{login:$(uid).value,password:$(pid).value});$(pid).value='';await load()}catch(x){$(eid).textContent=errT(x.message)}}
+$('mlf').addEventListener('submit',e=>doLogin(e,'ml-u','ml-p','ml-e'));
+$('alf').addEventListener('submit',e=>doLogin(e,'al-u','al-p','al-e'));
+const logout=()=>act(()=>api('logout',{}));
 $('mside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
  if(k==='_site'){location.hash='home';return}
- if(k==='_out'){me=null;try{sessionStorage.removeItem('rw-me')}catch(e){}renderMember();return}
+ if(k==='_out'){logout();return}
  mtab=k;renderMember()});
-$('mmain').addEventListener('click',e=>{const b=e.target.closest('[data-rsvp]');if(!b)return;const ev=S.events.find(x=>x.id===b.dataset.rsvp);const i=ev.go.indexOf(me);i<0?ev.go.push(me):ev.go.splice(i,1);save();renderMember()});
-$('mmain').addEventListener('submit',e=>{e.preventDefault();const id=e.target.id,m=mem(me);
- if(id==='pf'){Object.assign(m,{nm:$('p-nm').value,ph:$('p-ph').value,biz:$('p-biz').value,cat:+$('p-cat').value,d:$('p-d').value,show:$('p-show').checked});save();renderMember();$('p-ok').textContent=tx('saved');return}
- if(id==='payf')Object.assign(S.pays.find(p=>p.id===$('pay-id').value),{p:2,me:$('pay-me').value,trx:$('pay-trx').value});
- if(id==='postf')S.posts.push({id:'b'+Date.now(),m:me,t:$('post-t').value,st:'p',dt:today});
- save();renderMember()});
+$('mmain').addEventListener('click',e=>{const b=e.target.closest('[data-rsvp]');if(b)act(()=>api('rsvp',{id:b.dataset.rsvp}))});
+async function pwSubmit(){try{await api('password',{old:$('pw-o').value,new:$('pw-n').value});$('pw-o').value=$('pw-n').value='';$('pw-ok').textContent=tx('saved')}catch(x){toast(errT(x.message))}}
+$('mmain').addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
+ if(id==='pwf')return pwSubmit();
+ if(id==='pf')return act(()=>api('profile',{nm:$('p-nm').value,ph:$('p-ph').value,biz:$('p-biz').value,cat:+$('p-cat').value,d:$('p-d').value,show:$('p-show').checked})).then(()=>{const o=$('p-ok');if(o)o.textContent=tx('saved')});
+ if(id==='payf')return act(()=>api('paysubmit',{id:$('pay-id').value,me:$('pay-me').value,trx:$('pay-trx').value}));
+ if(id==='postf')return act(()=>api('postnew',{t:$('post-t').value}));
+});
 
 /* admin panel */
 let atab='dash',nlog='';
 function months(){const s=new Set([...S.pays.filter(p=>p.p===1).map(p=>p.mo),...S.exps.map(x=>x.mo)]);return [...s].sort()}
 function renderAdmin(){
+ const staffOk=ME&&ME.role!=='member';
+ $('alogin').hidden=!!staffOk;$('apanel').hidden=!staffOk;
+ if(!staffOk)return;
+ const PM=MODS.filter(k=>ME.perms.includes(k));
+ if(atab!=='pw'&&!PM.includes(atab))atab=PM[0]||'pw';
  const pend=S.apps.filter(a=>a.st==='p'),ver=S.pays.filter(p=>p.p===2),pp=S.posts.filter(p=>p.st==='p');
  const badge=k=>{const n={mems:pend.length,pays:ver.length,posts:pp.length}[k];return n?` (${bnD(n)})`:''};
- $('aside').innerHTML=`<div class="who">Admin</div>`+MODS.map(k=>`<button data-k="${k}" aria-current="${k===atab}">${tx(k)}${badge(k)}</button>`).join('')+`<button data-k="_site">${tx('site')}</button><button data-k="_reset">${tx('reset')}</button>`;
+ $('aside').innerHTML=`<div class="who">${esc(ME.name||ME.login)}</div>`+PM.map(k=>`<button data-k="${k}" aria-current="${k===atab}">${tx(k)}${badge(k)}</button>`).join('')+`<button data-k="pw" aria-current="${atab==='pw'}">${tx('pw')}</button><button data-k="_site">${tx('site')}</button><button data-k="_out">${tx('logout')}</button>`;
  const inc=mo=>S.pays.filter(p=>p.p===1&&p.mo===mo).reduce((s,p)=>s+fee(p),0),out=mo=>S.exps.filter(x=>x.mo===mo).reduce((s,x)=>s+ +x.a,0);
  const totIn=S.pays.filter(p=>p.p===1).reduce((s,p)=>s+fee(p),0);
- let h='';
- if(atab==='dash')h=`<h2>${tx('dash')}</h2><div class="kpi"><div><b>${bnD(S.members.length)}</b><span>${tx('mems')}</span></div><div><b>${tk(inc(cur))}</b><span>${tx('collected')}</span></div><div><b>${tk(totIn)}</b><span>${tx('income')} (${L==='bn'?'মোট':'total'})</span></div><div><b>${bnD(S.events.filter(e=>e.dt>=today).length)}</b><span>${tx('upev')}</span></div></div>
+ let h=flash?`<div class="box" style="border:2px solid var(--gd)"><h3>${tx('creds')}</h3>${flash}</div>`:'';
+ if(atab==='pw')h+=`<h2>${tx('pw')}</h2>`+pwForm();
+ if(atab==='dash')h+=`<h2>${tx('dash')}</h2><div class="kpi"><div><b>${bnD(S.members.length)}</b><span>${tx('mems')}</span></div><div><b>${tk(inc(cur))}</b><span>${tx('collected')}</span></div><div><b>${tk(totIn)}</b><span>${tx('income')} (${L==='bn'?'মোট':'total'})</span></div><div><b>${bnD(S.events.filter(e=>e.dt>=today).length)}</b><span>${tx('upev')}</span></div></div>
   <div class="box"><h3>${L==='bn'?'আপনার কাজ বাকি':'Waiting for you'}</h3><p>${tx('apps')}: <b>${bnD(pend.length)}</b> · ${tx('submitted')}: <b>${bnD(ver.length)}</b> · ${tx('posts')}: <b>${bnD(pp.length)}</b></p></div>
-  <div class="box"><h3>${tx('upev')}</h3>${S.events.filter(e=>e.dt>=today).sort((a,b)=>a.dt<b.dt?-1:1).map(e=>`<p>${fmtD(e.dt)} · <b>${esc(val(e.t))}</b> · ${bnD(e.go.length)} ${tx('going')}</p>`).join('')}</div>`;
- if(atab==='mems')h=`<h2>${tx('apps')}</h2>`+(pend.length?tbl(['name','biz','phone','plan','act'],pend.map(a=>`<tr><td>${esc(a.nm)}</td><td>${esc(a.biz)}<br><small class="mut">${esc(a.msg)}</small></td><td>${esc(a.ph)}</td><td>${esc(val(PL(a.plan).n))}</td><td><div class="row"><button class="btn s" data-ap="${a.id}">${tx('approve')}</button><button class="btn o s" data-rj="${a.id}">${tx('reject')}</button></div></td></tr>`)):`<p class="mut">${tx('noapps')}</p>`)
-  +`<h2>${tx('mems')}</h2>`+tbl(['name','biz','plan','expires','show','act'],S.members.map(m=>`<tr><td>${esc(m.nm)}<br><small class="mut">${esc(m.ph)}</small></td><td>${esc(m.biz)}</td><td><select data-mp="${m.id}" aria-label="plan">${opts(S.plans,m.plan)}</select></td><td>${stB(exp(m)>=cur?'active':'expired',exp(m)>=cur)} ${fmtM(exp(m))}</td><td><input type="checkbox" data-ms="${m.id}"${m.show?' checked':''} aria-label="show" style="width:22px;min-height:22px"></td><td><div class="row"><button class="btn s" data-rn="${m.id}">${L==='bn'?'নবায়ন':'Renew'}</button><button class="btn o s" data-dm="${m.id}">${tx('del')}</button></div></td></tr>`));
- if(atab==='mship')h=`<h2>${tx('mship')}</h2><form class="box" id="plf">`+S.plans.map((p,i)=>`<div class="f"><label>${tx('name')}<input data-pn="${i}" value="${esc(val(p.n))}"></label><label>${tx('fee')} (৳/${L==='bn'?'মাস':'mo'})<input type="number" min="0" data-pf="${i}" value="${p.fee}"></label><label>${tx('months')}<input type="number" min="1" data-pm="${i}" value="${p.mo}"></label><label>${tx('mems')}<input disabled value="${bnD(S.members.filter(m=>m.plan===i).length)}"></label></div>`).join('<hr style="border:0;border-top:1px solid var(--line);width:100%">')+`<div class="row"><button class="btn">${tx('save')}</button><button class="btn o" type="button" id="pladd">${tx('add')}</button><span class="mut" id="pl-ok"></span></div></form>`;
- if(atab==='pays')h=`<h2>${tx('pays')}</h2>`+tbl(['name','month','amount','method','trx','status','act'],S.pays.slice().sort((a,b)=>(b.p===2)-(a.p===2)||a.p-b.p||(a.mo<b.mo?1:-1)).map(p=>{const m=mem(p.m);if(!m)return'';const k=payK(p);return `<tr><td>${esc(m.nm)}</td><td>${fmtM(p.mo)}</td><td>${tk(fee(p))}</td><td>${esc(p.me)}</td><td>${esc(p.trx)}</td><td>${stB(k[0],k[1])}</td><td>${p.p===2?`<div class="row"><button class="btn s" data-vy="${p.id}">${tx('verify')}</button><button class="btn o s" data-vn="${p.id}">${tx('reject')}</button></div>`:p.p===0?`<button class="btn o s" data-pay="${p.id}">${tx('markpaid')}</button>`:''}</td></tr>`}));
- if(atab==='evm')h=`<h2>${tx('evm')}</h2><form class="f box" id="ef"><h3 class="full">${tx('addev')}</h3><label>${tx('title')}<input id="e-t" required></label><label>${tx('date')}<input id="e-dt" type="date" required></label><label>${tx('type')}<input id="e-k" required></label><label>${tx('desc')}<input id="e-d"></label><div class="full"><button class="btn">${tx('add')}</button></div></form>`+tbl(['date','title','going','act'],S.events.slice().sort((a,b)=>a.dt<b.dt?1:-1).map(e=>`<tr><td>${fmtD(e.dt)}</td><td>${esc(val(e.t))}</td><td>${bnD(e.go.length)}</td><td><button class="btn o s" data-de="${e.id}">${tx('del')}</button></td></tr>`))
+  <div class="box"><h3>${tx('upev')}</h3>${S.events.filter(e=>e.dt>=today).sort((a,b)=>a.dt<b.dt?-1:1).map(e=>`<p>${fmtD(e.dt)} · <b>${esc(val(e.t))}</b> · ${bnD((e.go||[]).length)} ${tx('going')}</p>`).join('')||`<p class="mut">—</p>`}</div>`;
+ if(atab==='mems')h+=`<h2>${tx('apps')}</h2>`+(pend.length?tbl(['name','biz','phone','plan','act'],pend.map(a=>`<tr><td>${esc(a.nm)}</td><td>${esc(a.biz)}<br><small class="mut">${esc(a.msg)}</small></td><td>${esc(a.ph)}</td><td>${esc(val(PL(a.plan).n))}</td><td><div class="row"><button class="btn s" data-ap="${esc(a.id)}">${tx('approve')}</button><button class="btn o s" data-rj="${esc(a.id)}">${tx('reject')}</button></div></td></tr>`)):`<p class="mut">${tx('noapps')}</p>`)
+  +`<h2>${tx('mems')}</h2>`+tbl(['name','biz','plan','expires','show','act'],S.members.map(m=>`<tr><td>${esc(m.nm)}<br><small class="mut">${esc(m.ph)}</small></td><td>${esc(m.biz)}</td><td><select data-mp="${esc(m.id)}" aria-label="plan">${opts(S.plans,m.plan)}</select></td><td>${stB(exp(m)>=cur?'active':'expired',exp(m)>=cur)} ${fmtM(exp(m))}</td><td><input type="checkbox" data-ms="${esc(m.id)}"${m.show?' checked':''} aria-label="show" style="width:22px;min-height:22px"></td><td><div class="row"><button class="btn s" data-rn="${esc(m.id)}">${L==='bn'?'নবায়ন':'Renew'}</button><button class="btn o s" data-rp="${esc(m.id)}">${tx('resetpw')}</button><button class="btn o s" data-dm="${esc(m.id)}">${tx('del')}</button></div></td></tr>`));
+ if(atab==='mship')h+=`<h2>${tx('mship')}</h2><form class="box" id="plf">`+S.plans.map((p,i)=>`<div class="f"><label>${tx('name')}<input data-pn="${i}" value="${esc(val(p.n))}"></label><label>${tx('fee')} (৳/${L==='bn'?'মাস':'mo'})<input type="number" min="0" data-pf="${i}" value="${+p.fee||0}"></label><label>${tx('months')}<input type="number" min="1" data-pm="${i}" value="${+p.mo||12}"></label><label>${tx('mems')}<input disabled value="${bnD(S.members.filter(m=>m.plan===i).length)}"></label></div>`).join('<hr style="border:0;border-top:1px solid var(--hair);width:100%">')+`<div class="row"><button class="btn">${tx('save')}</button><button class="btn o" type="button" id="pladd">${tx('add')}</button><span class="mut" id="pl-ok"></span></div></form>`;
+ if(atab==='pays')h+=`<h2>${tx('pays')}</h2>`+tbl(['name','month','amount','method','trx','status','act'],S.pays.slice().sort((a,b)=>(b.p===2)-(a.p===2)||a.p-b.p||(a.mo<b.mo?1:-1)).map(p=>{const m=mem(p.m);if(!m)return'';const k=payK(p);return `<tr><td>${esc(m.nm)}</td><td>${fmtM(p.mo)}</td><td>${tk(fee(p))}</td><td>${esc(p.me)}</td><td>${esc(p.trx)}</td><td>${stB(k[0],k[1])}</td><td>${p.p===2?`<div class="row"><button class="btn s" data-vy="${esc(p.id)}">${tx('verify')}</button><button class="btn o s" data-vn="${esc(p.id)}">${tx('reject')}</button></div>`:p.p===0?`<button class="btn o s" data-pay="${esc(p.id)}">${tx('markpaid')}</button>`:''}</td></tr>`}))
+  +`<form class="f box" id="pnf"><h3 class="full">${L==='bn'?'নতুন মাসের ফি যোগ করুন':'Add a month\'s fee'}</h3><label>${tx('month')}<input id="pn-m" type="month" value="${cur}" required></label><div style="align-self:end"><button class="btn">${L==='bn'?'সব সদস্যের জন্য যোগ করুন':'Add for all members'}</button></div></form>`;
+ if(atab==='evm')h+=`<h2>${tx('evm')}</h2><form class="f box" id="ef"><h3 class="full">${tx('addev')}</h3><label>${tx('title')}<input id="e-t" required></label><label>${tx('date')}<input id="e-dt" type="date" required></label><label>${tx('type')}<input id="e-k" required></label><label>${tx('desc')}<input id="e-d"></label><div class="full"><button class="btn">${tx('add')}</button></div></form>`+tbl(['date','title','going','act'],S.events.slice().sort((a,b)=>a.dt<b.dt?1:-1).map(e=>`<tr><td>${fmtD(e.dt)}</td><td>${esc(val(e.t))}</td><td>${bnD((e.go||[]).length)}</td><td><button class="btn o s" data-de="${esc(e.id)}">${tx('del')}</button></td></tr>`))
   +`<h2 style="margin-top:12px">${tx('galm')}</h2><form class="box row" id="gf"><label style="flex:1 1 240px">${tx('caption')}<input id="g-c" required></label><button class="btn" style="align-self:end">${tx('gadd')}</button></form><p class="note">${tx('gnote')}</p><div class="gal">${S.gal.map((g,i)=>`<figure>${photo(i)}<figcaption class="row" style="justify-content:space-between">${esc(val(g))}<button class="btn o s" data-dg="${i}">${tx('del')}</button></figcaption></figure>`).join('')}</div>`;
- if(atab==='posts')h=`<h2>${tx('posts')}</h2>`+tbl(['date','name','body','status','act'],S.posts.slice().sort((a,b)=>(a.st==='p'?0:1)-(b.st==='p'?0:1)||(a.dt<b.dt?1:-1)).map(p=>`<tr><td>${fmtD(p.dt)}</td><td>${esc(mem(p.m)?.biz||'')}</td><td>${esc(p.t)}</td><td>${stB(p.st==='a'?'approved':p.st==='r'?'rejected':'pending',p.st==='a')}</td><td>${p.st==='p'?`<div class="row"><button class="btn s" data-pa="${p.id}">${tx('approve')}</button><button class="btn o s" data-pr="${p.id}">${tx('reject')}</button></div>`:`<button class="btn o s" data-pd="${p.id}">${tx('del')}</button>`}</td></tr>`));
- if(atab==='learn')h=`<h2>${tx('learn')}</h2><form class="f box" id="lf"><h3 class="full">${tx('addv')}</h3><label>${tx('topic')}<input id="l-t" list="l-ts" required><datalist id="l-ts">${S.learn.map(t=>`<option value="${esc(val(t.t))}">`).join('')}</datalist></label><label>${tx('vtitle')}<input id="l-v" required></label><label class="full">${tx('vlink')}<input id="l-u" type="url" placeholder="https://youtube.com/..."></label><div class="full"><button class="btn">${tx('add')}</button></div></form>`+learnHTML(true);
- if(atab==='notif')h=`<h2>${tx('notif')}</h2><p class="note" style="margin:0">${tx('notifnote')}</p><form class="f box" id="nf"><label>${tx('channel')}<select id="n-c"><option>SMS</option><option>Email</option><option>Push</option></select></label><label>${tx('to')}<select id="n-to"><option value="all">${tx('allm')}</option><option value="due">${tx('duem')}</option>${S.events.filter(e=>e.dt>=today).map(e=>`<option value="${e.id}">${esc(val(e.t))}</option>`).join('')}</select></label><label class="full">${tx('msg')}<textarea id="n-m" required></textarea></label><div class="full row"><button class="btn">${tx('send')}</button><span class="mut">${esc(nlog)}</span></div></form><h3>${tx('sentlog')}</h3>`+tbl(['date','channel','to','msg'],S.notes.slice().reverse().map(n=>`<tr><td>${fmtD(n.dt)}</td><td>${esc(n.c)}</td><td>${bnD(n.n)}</td><td>${esc(n.m)}</td></tr>`));
+ if(atab==='posts')h+=`<h2>${tx('posts')}</h2>`+tbl(['date','name','body','status','act'],S.posts.slice().sort((a,b)=>(a.st==='p'?0:1)-(b.st==='p'?0:1)||(a.dt<b.dt?1:-1)).map(p=>`<tr><td>${fmtD(p.dt)}</td><td>${esc(mem(p.m)?.biz||'')}</td><td>${esc(p.t)}</td><td>${stB(p.st==='a'?'approved':p.st==='r'?'rejected':'pending',p.st==='a')}</td><td>${p.st==='p'?`<div class="row"><button class="btn s" data-pa="${esc(p.id)}">${tx('approve')}</button><button class="btn o s" data-pr="${esc(p.id)}">${tx('reject')}</button></div>`:`<button class="btn o s" data-pd="${esc(p.id)}">${tx('del')}</button>`}</td></tr>`));
+ if(atab==='learn')h+=`<h2>${tx('learn')}</h2><form class="f box" id="lf"><h3 class="full">${tx('addv')}</h3><label>${tx('topic')}<input id="l-t" list="l-ts" required><datalist id="l-ts">${S.learn.map(t=>`<option value="${esc(val(t.t))}">`).join('')}</datalist></label><label>${tx('vtitle')}<input id="l-v" required></label><label class="full">${tx('vlink')}<input id="l-u" type="url" placeholder="https://youtube.com/..."></label><div class="full"><button class="btn">${tx('add')}</button></div></form>`+learnHTML(true);
+ if(atab==='notif')h+=`<h2>${tx('notif')}</h2><p class="note" style="margin:0">${tx('notifnote')}</p><form class="f box" id="nf"><label>${tx('channel')}<select id="n-c"><option>SMS</option><option>Email</option><option>Push</option></select></label><label>${tx('to')}<select id="n-to"><option value="all">${tx('allm')}</option><option value="due">${tx('duem')}</option>${S.events.filter(e=>e.dt>=today).map(e=>`<option value="${esc(e.id)}">${esc(val(e.t))}</option>`).join('')}</select></label><label class="full">${tx('msg')}<textarea id="n-m" required></textarea></label><div class="full row"><button class="btn">${tx('send')}</button><span class="mut">${esc(nlog)}</span></div></form><h3>${tx('sentlog')}</h3>`+tbl(['date','channel','to','msg'],S.notes.slice().sort((a,b)=>a.dt<b.dt?1:-1).map(n=>`<tr><td>${fmtD(n.dt)}</td><td>${esc(n.c)}</td><td>${bnD(n.n)}</td><td>${esc(n.m)}</td></tr>`));
  if(atab==='reports'){const ms=months().slice(-6),mx=Math.max(1,...ms.map(m=>Math.max(inc(m),out(m))));const ti=ms.reduce((s,m)=>s+inc(m),0),to=ms.reduce((s,m)=>s+out(m),0);
-  h=`<h2>${tx('reports')}</h2><div class="kpi"><div><b>${tk(ti)}</b><span>${tx('income')}</span></div><div><b>${tk(to)}</b><span>${tx('expense')}</span></div><div><b>${tk(ti-to)}</b><span>${tx('net')}</span></div></div>
-  <div class="box bars"><h3>${tx('income')} / ${tx('expense')}</h3>${ms.map(m=>`<div><span>${fmtM(m)}</span><span><i class="in" style="width:${inc(m)/mx*100}%"></i><i class="ex" style="width:${out(m)/mx*100}%;margin-top:3px"></i></span><span>${tk(inc(m)-out(m))}</span></div>`).join('')}<p class="note" style="margin:0">${L==='bn'?'সোনালি: আয় · মেরুন: ব্যয় · ডানে নিট':'Gold: income · Maroon: expense · Net on right'}</p></div>
-  <form class="f box" id="xf"><h3 class="full">${tx('addexp')}</h3><label>${tx('item')}<input id="x-i" required></label><label>${tx('amount')}<input id="x-a" type="number" min="1" required></label><label>${tx('month')}<input id="x-m" type="month" value="${cur}" required></label><div style="align-self:end"><button class="btn">${tx('add')}</button></div></form>`+tbl(['month','item','amount','act'],S.exps.slice().sort((a,b)=>a.mo<b.mo?1:-1).map(x=>`<tr><td>${fmtM(x.mo)}</td><td>${esc(x.it)}</td><td>${tk(x.a)}</td><td><button class="btn o s" data-dx="${x.id}">${tx('del')}</button></td></tr>`))}
- if(atab==='staff')h=`<h2>${tx('staff')}</h2><form class="f box" id="sf"><h3 class="full">${tx('addstaff')}</h3><label>${tx('name')}<input id="s-n" required></label><label>${tx('role')}<input id="s-r" required></label><div class="full"><button class="btn">${tx('add')}</button></div></form>`+S.staff.map(s=>`<div class="box"><div class="row" style="justify-content:space-between"><h3>${esc(s.nm)} <span class="mut" style="font-weight:500">· ${esc(s.role)}</span></h3><button class="btn o s" data-ds="${s.id}">${tx('del')}</button></div><div class="row">${MODS.map(k=>`<label class="chk"><input type="checkbox" data-sp="${s.id}" data-m="${k}"${s.p.includes(k)?' checked':''}>${tx(k)}</label>`).join('')}</div></div>`).join('');
- if(atab==='settings'){const s=S.set;h=`<h2>${tx('settings')}</h2><form class="f box" id="stf">${[['name','sitename'],['phone','phone'],['wa','WhatsApp'],['email','email'],['fb','fb'],['addr','addr']].map(r=>`<label>${esc(tx(r[1]))}<input data-set="${r[0]}" value="${esc(s[r[0]])}"></label>`).join('')}<label class="full chk"><input type="checkbox" id="st-otp"${s.otp?' checked':''}>${tx('otp')}</label><div class="full row"><button class="btn">${tx('save')}</button><span class="mut" id="st-ok"></span></div></form>
+  h+=`<h2>${tx('reports')}</h2><div class="kpi"><div><b>${tk(ti)}</b><span>${tx('income')}</span></div><div><b>${tk(to)}</b><span>${tx('expense')}</span></div><div><b>${tk(ti-to)}</b><span>${tx('net')}</span></div></div>
+  <div class="box bars"><h3>${tx('income')} / ${tx('expense')}</h3>${ms.map(m=>`<div><span>${fmtM(m)}</span><span><i class="in" style="width:${inc(m)/mx*100}%"></i><i class="ex" style="width:${out(m)/mx*100}%;margin-top:3px"></i></span><span>${tk(inc(m)-out(m))}</span></div>`).join('')||'<p class="mut">—</p>'}<p class="note" style="margin:0">${L==='bn'?'সোনালি: আয় · মেরুন: ব্যয় · ডানে নিট':'Gold: income · Maroon: expense · Net on right'}</p></div>
+  <form class="f box" id="xf"><h3 class="full">${tx('addexp')}</h3><label>${tx('item')}<input id="x-i" required></label><label>${tx('amount')}<input id="x-a" type="number" min="1" required></label><label>${tx('month')}<input id="x-m" type="month" value="${cur}" required></label><div style="align-self:end"><button class="btn">${tx('add')}</button></div></form>`+tbl(['month','item','amount','act'],S.exps.slice().sort((a,b)=>a.mo<b.mo?1:-1).map(x=>`<tr><td>${fmtM(x.mo)}</td><td>${esc(x.it)}</td><td>${tk(x.a)}</td><td><button class="btn o s" data-dx="${esc(x.id)}">${tx('del')}</button></td></tr>`))}
+ if(atab==='staff')h+=`<h2>${tx('staff')}</h2><form class="f box" id="sf"><h3 class="full">${tx('addstaff')}</h3><label>${tx('name')}<input id="s-n" required></label><label>${tx('role')}<input id="s-r" required></label><label class="full">${tx('lid')} (${L==='bn'?'মোবাইল নম্বর':'mobile number'})<input id="s-l" required></label><div class="full"><button class="btn">${tx('add')}</button></div></form>`+S.staff.map(s=>`<div class="box"><div class="row" style="justify-content:space-between"><h3>${esc(s.nm)} <span class="mut" style="font-weight:500">· ${esc(s.role)} · ${esc(s.login||'')}</span></h3><span class="row">${ME.role==='admin'?`<button class="btn o s" data-rp="${esc(s.id)}">${tx('resetpw')}</button>`:''}<button class="btn o s" data-ds="${esc(s.id)}">${tx('del')}</button></span></div><div class="row">${MODS.map(k=>`<label class="chk"><input type="checkbox" data-sp="${esc(s.id)}" data-m="${k}"${(s.p||[]).includes(k)?' checked':''}>${tx(k)}</label>`).join('')}</div></div>`).join('');
+ if(atab==='settings'){const s=S.set;h+=`<h2>${tx('settings')}</h2><form class="f box" id="stf">${[['name','sitename'],['phone','phone'],['wa','WhatsApp'],['email','email'],['fb','fb'],['addr','addr']].map(r=>`<label>${esc(tx(r[1]))}<input data-set="${r[0]}" value="${esc(s[r[0]]||'')}"></label>`).join('')}<div class="full row"><button class="btn">${tx('save')}</button><span class="mut" id="st-ok"></span></div></form>
   <form class="box" id="cmf"><h3>${tx('comm')}</h3><p class="mut">${L==='bn'?'এখানে বসানো নাম ও পদ ওয়েবসাইটের "আমাদের সম্পর্কে" অংশে দেখা যাবে।':'Names and posts set here appear in the About section of the website.'}</p>${S.comm.map((c,i)=>`<div class="f" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end"><label>${L==='bn'?'পদ':'Post'}<input data-cr="${i}" value="${esc(val(c.r))}"></label><label>${tx('name')}<input data-cn="${i}" value="${esc(c.nm)}"></label><button class="btn o s" type="button" data-dc="${i}">${tx('del')}</button></div>`).join('')}<div class="row"><button class="btn">${tx('save')}</button><button class="btn o" type="button" id="cmadd">${tx('add')}</button><span class="mut" id="cm-ok"></span></div></form>`}
  $('amain').innerHTML=h;
 }
+const credHTML=j=>`<p>${tx('lid')}: <b>${esc(j.login)}</b><br>${tx('lpass')}: <b style="font-family:monospace;font-size:20px">${esc(j.password)}</b></p>`;
 $('aside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
  if(k==='_site'){location.hash='home';return}
- if(k==='_reset'){S=SEED();save();renderSite();renderAdmin();return}
- atab=k;nlog='';renderAdmin()});
-$('amain').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,f=(a,id)=>a.find(x=>x.id===id);
- if(d.ap){const a=f(S.apps,d.ap);a.st='a';const id='m'+Date.now();S.members.push({id,nm:a.nm,biz:a.biz,cat:a.cat,plan:a.plan,ph:a.ph,d:a.msg||'',show:true,since:cur});S.pays.push({id:'p'+Date.now(),m:id,mo:cur,p:0,me:'',trx:''})}
- else if(d.rj)f(S.apps,d.rj).st='r';
- else if(d.rn){const m=f(S.members,d.rn);m.since=cur}
- else if(d.dm)S.members=S.members.filter(x=>x.id!==d.dm);
- else if(d.de)S.events=S.events.filter(x=>x.id!==d.de);
- else if(d.pay)Object.assign(f(S.pays,d.pay),{p:1,me:'Cash'});
- else if(d.vy)f(S.pays,d.vy).p=1;
- else if(d.vn)Object.assign(f(S.pays,d.vn),{p:0,trx:''});
- else if(d.dg)S.gal.splice(+d.dg,1);
- else if(d.pa)f(S.posts,d.pa).st='a';
- else if(d.pr)f(S.posts,d.pr).st='r';
- else if(d.pd)S.posts=S.posts.filter(x=>x.id!==d.pd);
- else if(d.dv){const[t,v]=d.dv.split('.').map(Number);S.learn[t].v.splice(v,1);if(!S.learn[t].v.length)S.learn.splice(t,1)}
- else if(d.dx)S.exps=S.exps.filter(x=>x.id!==d.dx);
- else if(d.ds)S.staff=S.staff.filter(x=>x.id!==d.ds);
- else if(d.dc)S.comm.splice(+d.dc,1);
- else if(b.id==='cmadd')S.comm.push({r:L==='bn'?'নতুন পদ':'New post',nm:''});
- else if(b.id==='pladd')S.plans.push({n:L==='bn'?'নতুন প্যাকেজ':'New plan',fee:1000,mo:12});
- else return;
- save();renderAdmin();renderSite()});
-$('amain').addEventListener('change',e=>{const d=e.target.dataset;
- if(d.mp)mem(d.mp).plan=+e.target.value;
- else if(d.ms)mem(d.ms).show=e.target.checked;
- else if(d.sp){const s=S.staff.find(x=>x.id===d.sp);s.p=e.target.checked?[...new Set([...s.p,d.m])]:s.p.filter(x=>x!==d.m)}
- else return;
- save();renderSite();if(d.mp)renderAdmin()});
-$('amain').addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
- if(id==='ef')S.events.push({id:'e'+Date.now(),dt:$('e-dt').value,t:$('e-t').value,d:$('e-d').value,k:$('e-k').value,go:[]});
- if(id==='gf')S.gal.unshift($('g-c').value);
- if(id==='plf'){S.plans.forEach((p,i)=>{const n=document.querySelector(`[data-pn="${i}"]`).value;if(n!==val(p.n))p.n=n;p.fee=+document.querySelector(`[data-pf="${i}"]`).value||0;p.mo=+document.querySelector(`[data-pm="${i}"]`).value||1})}
- if(id==='lf'){const tn=$('l-t').value.trim(),u=$('l-u').value.trim();let t=S.learn.find(x=>val(x.t)===tn);if(!t){t={id:'l'+Date.now(),t:tn,v:[]};S.learn.push(t)}t.v.push({t:$('l-v').value,u:ytOk(u)?u:''})}
- if(id==='nf'){const to=$('n-to').value,n=to==='all'?S.members.length:to==='due'?new Set(S.pays.filter(p=>p.p===0).map(p=>p.m)).size:(S.events.find(x=>x.id===to)?.go.length||0);S.notes.push({dt:today,c:$('n-c').value,n,m:$('n-m').value});nlog=tx('queued')}
- if(id==='xf')S.exps.push({id:'x'+Date.now(),mo:$('x-m').value,it:$('x-i').value,a:+$('x-a').value});
- if(id==='sf')S.staff.push({id:'s'+Date.now(),nm:$('s-n').value,role:$('s-r').value,p:['dash']});
- if(id==='cmf')S.comm.forEach((c,i)=>{const r=document.querySelector(`[data-cr="${i}"]`).value;if(r!==val(c.r))c.r=r;c.nm=document.querySelector(`[data-cn="${i}"]`).value});
- if(id==='stf'){for(const i of document.querySelectorAll('[data-set]'))S.set[i.dataset.set]=i.value;S.set.otp=$('st-otp').checked}
- save();renderSite();renderAdmin();
- if(id==='plf')$('pl-ok').textContent=tx('saved');if(id==='stf')$('st-ok').textContent=tx('saved');if(id==='cmf')$('cm-ok').textContent=tx('saved')});
+ if(k==='_out'){flash='';logout();return}
+ atab=k;nlog='';flash='';renderAdmin()});
+$('amain').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,f=(a,id)=>a.find(x=>x.id===id),cp=o=>JSON.parse(JSON.stringify(o));
+ let fn=null;
+ if(d.ap)fn=async()=>{const j=await api('approve',{id:d.ap});flash=credHTML(j)};
+ else if(d.rp)fn=async()=>{const j=await api('resetpw',{id:d.rp});flash=credHTML(j)};
+ else if(d.rj)fn=()=>put('apps',{...f(S.apps,d.rj),st:'r'});
+ else if(d.rn)fn=()=>put('members',{...f(S.members,d.rn),since:cur});
+ else if(d.dm)fn=()=>delD('members',d.dm);
+ else if(d.de)fn=()=>delD('events',d.de);
+ else if(d.pay)fn=()=>put('pays',{...f(S.pays,d.pay),p:1,me:'Cash'});
+ else if(d.vy)fn=()=>put('pays',{...f(S.pays,d.vy),p:1});
+ else if(d.vn)fn=()=>put('pays',{...f(S.pays,d.vn),p:0,trx:''});
+ else if(d.dg)fn=()=>{const g=cp(S.gal);g.splice(+d.dg,1);return put('cfg',g,'gal')};
+ else if(d.pa)fn=()=>put('posts',{...f(S.posts,d.pa),st:'a'});
+ else if(d.pr)fn=()=>put('posts',{...f(S.posts,d.pr),st:'r'});
+ else if(d.pd)fn=()=>delD('posts',d.pd);
+ else if(d.dv)fn=()=>{const[t,v]=d.dv.split('.').map(Number);const tp=cp(S.learn[t]);tp.v.splice(v,1);return put('learn',tp)};
+ else if(d.dx)fn=()=>delD('exps',d.dx);
+ else if(d.ds)fn=()=>delD('staff',d.ds);
+ else if(d.dc)fn=()=>{const c=cp(S.comm);c.splice(+d.dc,1);return put('cfg',c,'comm')};
+ else if(b.id==='cmadd')fn=()=>put('cfg',[...cp(S.comm),{r:L==='bn'?'নতুন পদ':'New post',nm:''}],'comm');
+ else if(b.id==='pladd')fn=()=>put('cfg',[...cp(S.plans),{n:L==='bn'?'নতুন প্যাকেজ':'New plan',fee:1000,mo:12}],'plans');
+ if(fn){flash=d.ap||d.rp?flash:'';act(fn)}});
+$('amain').addEventListener('change',e=>{const d=e.target.dataset,f=(a,id)=>a.find(x=>x.id===id);
+ if(d.mp)act(()=>put('members',{...f(S.members,d.mp),plan:+e.target.value}));
+ else if(d.ms)act(()=>put('members',{...f(S.members,d.ms),show:e.target.checked}));
+ else if(d.sp){const s=f(S.staff,d.sp);const p=e.target.checked?[...new Set([...(s.p||[]),d.m])]:(s.p||[]).filter(x=>x!==d.m);act(()=>put('staff',{id:s.id,nm:s.nm,role:s.role,p}))}});
+$('amain').addEventListener('submit',e=>{e.preventDefault();const id=e.target.id,q=s=>document.querySelector(s),cp=o=>JSON.parse(JSON.stringify(o));
+ if(id==='pwf')return pwSubmit();
+ const F={
+  ef:()=>put('events',{dt:$('e-dt').value,t:$('e-t').value,d:$('e-d').value,k:$('e-k').value,go:[]}),
+  gf:()=>put('cfg',[$('g-c').value,...cp(S.gal)],'gal'),
+  plf:()=>put('cfg',S.plans.map((p,i)=>{const n=q(`[data-pn="${i}"]`).value;return{n:n===val(p.n)?p.n:n,fee:+q(`[data-pf="${i}"]`).value||0,mo:+q(`[data-pm="${i}"]`).value||1}}),'plans'),
+  lf:()=>{const tn=$('l-t').value.trim(),u=$('l-u').value.trim();const t=cp(S.learn.find(x=>val(x.t)===tn)||{t:tn,v:[]});t.v.push({t:$('l-v').value,u:ytOk(u)?u:''});return put('learn',t)},
+  nf:async()=>{const to=$('n-to').value,n=to==='all'?S.members.length:to==='due'?new Set(S.pays.filter(p=>p.p===0).map(p=>p.m)).size:((S.events.find(x=>x.id===to)||{}).go||[]).length;await put('notes',{dt:today,c:$('n-c').value,n,m:$('n-m').value});nlog=tx('queued')},
+  xf:()=>put('exps',{mo:$('x-m').value,it:$('x-i').value,a:+$('x-a').value}),
+  sf:async()=>{const j=await api('staffadd',{nm:$('s-n').value,role:$('s-r').value,login:$('s-l').value});flash=credHTML(j)},
+  cmf:()=>put('cfg',S.comm.map((c,i)=>{const r=q(`[data-cr="${i}"]`).value;return{r:r===val(c.r)?c.r:r,nm:q(`[data-cn="${i}"]`).value}}),'comm'),
+  stf:()=>{const s={...S.set};for(const i of document.querySelectorAll('[data-set]'))s[i.dataset.set]=i.value;return put('cfg',s,'set')},
+  pnf:async()=>{const mo=$('pn-m').value;for(const m of S.members){if(!S.pays.some(p=>p.m===m.id&&p.mo===mo))await put('pays',{m:m.id,mo,p:0,me:'',trx:''})}}
+ };
+ if(!F[id])return;if(id!=='sf')flash='';
+ act(F[id]).then(()=>{const o={plf:'pl-ok',stf:'st-ok',cmf:'cm-ok'}[id];if(o&&$(o))$(o).textContent=tx('saved')})});
 function applyLang(){
  document.documentElement.lang=L;
  for(const el of document.querySelectorAll('[data-t]'))el.textContent=tx(el.dataset.t);
+ for(const el of document.querySelectorAll('[data-ph]'))el.placeholder=tx(el.dataset.ph);
  $('lang').textContent=L==='bn'?'English':'বাংলা';
- renderSite();renderMember();renderAdmin();
+ renderAll();
 }
 $('lang').addEventListener('click',()=>{L=L==='bn'?'en':'bn';try{localStorage.setItem('rw-lang',L)}catch(e){}applyLang()});
 function route(){
  const h=location.hash.slice(1);const v=h==='member'||h==='admin'?h:'site';
  for(const id of ['site','member','admin'])$(id).hidden=id!==v;
  if(v==='member')renderMember();if(v==='admin')renderAdmin();
- if(v==='site'&&!$('site').hidden&&!h)window.scrollTo(0,0);
 }
 try{L=localStorage.getItem('rw-lang')||'bn'}catch(e){}
-applyLang();route();
+applyLang();load();
 addEventListener("hashchange",()=>{const b=["site","member","admin"].find(i=>!$(i).hidden);route();const a=["site","member","admin"].find(i=>!$(i).hidden);if(a!==b)try{window.scrollTo(0,0)}catch(e){}});
 }
 </script>
