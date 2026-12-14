@@ -120,7 +120,9 @@ function publicState(): array {
   $c = cfgAll();
   $mem = array_values(array_map(fn($m) => ['id' => $m['id'], 'nm' => $m['nm'], 'biz' => $m['biz'], 'cat' => $m['cat'], 'ph' => $m['ph'], 'd' => $m['d'], 'show' => true, 'plan' => $m['plan'], 'since' => $m['since'], 'pic' => $m['pic'] ?? '', 'dg' => $m['dg'] ?? '', 'jd' => $m['jd'] ?? '', 'soc' => $m['soc'] ?? new stdClass], array_filter(rows('members'), fn($m) => !empty($m['show']))));
   $posts = array_values(array_filter(rows('posts'), fn($p) => ($p['st'] ?? '') === 'a'));
-  return ['plans' => $c['plans'] ?? [], 'comm' => $c['comm'] ?? [], 'set' => $c['set'] ?? new stdClass, 'gal' => $c['gal'] ?? [], 'events' => rows('events'), 'members' => $mem, 'posts' => $posts,
+  $all = []; foreach (rows('members') as $m) $all[$m['id']] = $m;
+  $comm = []; foreach ((array)($c['comm'] ?? []) as $cid) if (is_string($cid) && isset($all[$cid])) { $m = $all[$cid]; $comm[] = ['id' => $cid, 'nm' => $m['nm'], 'pic' => $m['pic'] ?? '', 'biz' => $m['biz'] ?? '', 'pub' => !empty($m['show'])]; }
+  return ['plans' => $c['plans'] ?? [], 'comm' => $comm, 'set' => $c['set'] ?? new stdClass, 'gal' => $c['gal'] ?? [], 'events' => rows('events'), 'members' => $mem, 'posts' => $posts,
     'apps' => [], 'pays' => [], 'exps' => [], 'learn' => [], 'notes' => [], 'staff' => [], 'wd' => []];
 }
 
