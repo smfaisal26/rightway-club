@@ -112,7 +112,7 @@ footer .logo{color:#fff}
 .side{background:var(--dm);color:#f1f1ee;padding:20px 12px;display:flex;flex-direction:column;gap:4px}
 .side button{text-align:left;min-height:44px;padding:0 14px;background:transparent;color:inherit;border:0;font:500 16px "Hind Siliguri",sans-serif;cursor:pointer}
 .side button[aria-current=true]{background:var(--gd);color:#1c1414;font-weight:700}
-.side .who{padding:6px 14px 16px;border-bottom:1px solid #6e2a3a;margin-bottom:8px;font-size:15px;color:#b9b9b3}
+.side .who{display:flex;align-items:center;gap:12px;padding:8px 10px 18px;border-bottom:1px solid #6e2a3a;margin-bottom:10px}.who .av{flex:none;width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--gd);background:linear-gradient(135deg,#c9a13b,#e6c76a);color:#3e0a16;display:grid;place-items:center;font:700 20px "Hind Siliguri",sans-serif}.who .wn{min-width:0}.who b{display:block;color:#fff;font:700 18px/1.25 "Hind Siliguri",sans-serif;overflow-wrap:anywhere}.who small{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;background:rgba(201,161,59,.18);color:#e6c76a;font:600 12.5px "Hind Siliguri",sans-serif}
 .main{padding:clamp(18px,3vw,36px);display:grid;gap:22px;align-content:start}
 .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
 .kpi div{background:var(--bg);padding:16px}
@@ -536,7 +536,8 @@ $('evtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('plans').addEventListener('click',e=>{const a=e.target.closest('[data-p]');if(a){e.preventDefault();go('/register/');$('j-pk').value=a.dataset.p}});
 $('jf').addEventListener('submit',async e=>{e.preventDefault();try{await ($('j-pw').value!==$('j-pw2').value?Promise.reject(new Error('pw_mismatch')):0);await api('apply',{pw:$('j-pw').value,nm:$('j-nm').value,ph:$('j-ph').value,em:$('j-em').value.trim(),biz:$('j-biz').value,cat:+$('j-cat').value,plan:+$('j-pk').value,msg:$('j-msg').value,ref:$('j-ref').value.trim()});try{localStorage.removeItem('rw-ref')}catch(e){}$('jf').reset();$('jf').hidden=true;$('jok').hidden=false}catch(x){toast(errT(x.message))}});
 
-function sideHTML(items,cur,who){return `<div class="who">${who}</div>`+items.map(k=>`<button data-k="${k}" aria-current="${k===cur}">${tx(k)}</button>`).join('')}
+function whoHTML(nm,role,pic){const n=String(nm||'').trim();const ini=n.split(/\s+/).slice(0,2).map(w=>w[0]||'').join('').toUpperCase();return `<div class="who">${okPic(pic)?`<img class="av" src="${pic}" alt="">`:`<span class="av" aria-hidden="true">${esc(ini)}</span>`}<div class="wn"><b>${esc(n)}</b><small>${esc(role)}</small></div></div>`}
+function sideHTML(items,cur,who){return who+items.map(k=>`<button data-k="${k}" aria-current="${k===cur}">${tx(k)}</button>`).join('')}
 function learnHTML(admin){return S.learn.map((t,ti)=>`<div class="box"><div class="row" style="justify-content:space-between"><h3>${esc(val(t.t))}</h3><span class="mut">${bnD(t.v.length)} ${tx('videos')}</span></div>${t.v.map((v,vi)=>`<div class="vid">${thumb}<div class="row" style="justify-content:space-between"><b>${esc(v.t)}</b><span class="row">${ytOk(v.u)?`<a class="btn s" href="${esc(v.u)}" target="_blank" rel="noopener">${tx('watch')}</a>`:`<span class="mut" style="font-size:14px">${L==='bn'?'লিংক যোগ হবে':'Link to add'}</span>`}${admin?`<button class="btn o s" data-dv="${ti}.${vi}">${tx('del')}</button>`:''}</span></div></div>`).join('')}</div>`).join('')}
 
 /* member panel */
@@ -547,7 +548,7 @@ function renderMember(){
  $('mlogin').hidden=!!m;$('mpanel').hidden=!m;
  $('masadmin').hidden=!(ME&&ME.role!=='member');
  if(!m)return;
- $('mside').innerHTML=sideHTML(['dash','profile','myev','myfee','wallet','posts','learn'],mtab,esc(m.nm))+`<button data-k="_out">${tx('logout')}</button>`;
+ $('mside').innerHTML=sideHTML(['dash','profile','myev','myfee','wallet','posts','learn'],mtab,whoHTML(m.nm,L==='bn'?'সদস্য':'Member',m.pic))+`<button data-k="_out">${tx('logout')}</button>`;
  const P=PL(m.plan),myp=S.pays.filter(p=>p.m===m.id).sort((a,b)=>a.mo<b.mo?1:-1),dueN=myp.filter(p=>p.p===0).length,ex=exp(m);
  const up=S.events.filter(e=>e.dt>=today).sort((a,b)=>a.dt<b.dt?-1:1);
  let h='';
@@ -614,7 +615,7 @@ function renderAdmin(){
  if(atab!=='pw'&&!PM.includes(atab))atab=PM[0]||'pw';
  const pend=S.apps.filter(a=>a.st==='p'),ver=S.pays.filter(p=>p.p===2),pp=S.posts.filter(p=>p.st==='p');
  const badge=k=>{const n={mems:pend.length,pays:ver.length,posts:pp.length}[k];return n?` (${bnD(n)})`:''};
- $('aside').innerHTML=`<div class="who">${esc(ME.name||ME.login)}</div>`+PM.map(k=>`<button data-k="${k}" aria-current="${k===atab}">${tx(k)}${badge(k)}</button>`).join('')+`<button data-k="pw" aria-current="${atab==='pw'}">${tx('aprof')}</button><button data-k="_site">${tx('site')}</button><button data-k="_out">${tx('logout')}</button>`;
+ $('aside').innerHTML=whoHTML(ME.name||ME.login,ME.role==='admin'?(L==='bn'?'অ্যাডমিন':'Admin'):(L==='bn'?'স্টাফ':'Staff'))+PM.map(k=>`<button data-k="${k}" aria-current="${k===atab}">${tx(k)}${badge(k)}</button>`).join('')+`<button data-k="pw" aria-current="${atab==='pw'}">${tx('aprof')}</button><button data-k="_site">${tx('site')}</button><button data-k="_out">${tx('logout')}</button>`;
  const inc=mo=>S.pays.filter(p=>p.p===1&&p.mo===mo).reduce((s,p)=>s+fee(p),0),out=mo=>S.exps.filter(x=>x.mo===mo).reduce((s,x)=>s+ +x.a,0);
  const totIn=S.pays.filter(p=>p.p===1).reduce((s,p)=>s+fee(p),0);
  let h=flash?`<div class="box" style="border:2px solid var(--gd)"><h3>${tx('creds')}</h3>${flash}</div>`:'';
