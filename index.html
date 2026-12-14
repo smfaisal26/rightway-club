@@ -491,7 +491,7 @@ $('evtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('plans').addEventListener('click',e=>{const a=e.target.closest('[data-p]');if(a){e.preventDefault();go('/register/');$('j-pk').value=a.dataset.p}});
 $('jf').addEventListener('submit',async e=>{e.preventDefault();try{await api('apply',{nm:$('j-nm').value,ph:$('j-ph').value,biz:$('j-biz').value,cat:+$('j-cat').value,plan:+$('j-pk').value,msg:$('j-msg').value});$('jf').reset();$('jf').hidden=true;$('jok').hidden=false}catch(x){toast(errT(x.message))}});
 
-function sideHTML(items,cur,who){return `<div class="who">${who}</div>`+items.map(k=>`<button data-k="${k}" aria-current="${k===cur}">${tx(k)}</button>`).join('')+`<button data-k="_site">${tx('site')}</button>`}
+function sideHTML(items,cur,who){return `<div class="who">${who}</div>`+items.map(k=>`<button data-k="${k}" aria-current="${k===cur}">${tx(k)}</button>`).join('')}
 function learnHTML(admin){return S.learn.map((t,ti)=>`<div class="box"><div class="row" style="justify-content:space-between"><h3>${esc(val(t.t))}</h3><span class="mut">${bnD(t.v.length)} ${tx('videos')}</span></div>${t.v.map((v,vi)=>`<div class="vid">${thumb}<div class="row" style="justify-content:space-between"><b>${esc(v.t)}</b><span class="row">${ytOk(v.u)?`<a class="btn s" href="${esc(v.u)}" target="_blank" rel="noopener">${tx('watch')}</a>`:`<span class="mut" style="font-size:14px">${L==='bn'?'লিংক যোগ হবে':'Link to add'}</span>`}${admin?`<button class="btn o s" data-dv="${ti}.${vi}">${tx('del')}</button>`:''}</span></div></div>`).join('')}</div>`).join('')}
 
 /* member panel */
