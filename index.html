@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
 <title>RIGHTWAY CLUB</title>
 <meta name="claude:search" content="A bilingual Bangla and English website for a business club, with an illustrated home banner, about and committee, membership plans with a join form, events, a member business directory, a gallery and contact details. It also includes demo member and admin panels for profiles, RSVPs, fees, applications and events. Maroon, gold and white with the club's road-arrow logo, like a networking club or chamber of commerce site.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1214);--ink:light-dark(#111111,#f1f1ee);--mut:light-dark(#4a4a47,#b9b9b3);--con:light-dark(#f5efe6,#2a1a1d);--line:light-dark(#111,#f1f1ee);--y:#6e1428;--y2:#e2c26a;--gd:#c9a13b;--dm:#3e0a16}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:only light;--bg:light-dark(#ffffff,#1a1214);--ink:light-dark(#111111,#f1f1ee);--mut:light-dark(#4a4a47,#b9b9b3);--con:light-dark(#f5efe6,#2a1a1d);--line:light-dark(#111,#f1f1ee);--y:#6e1428;--y2:#e2c26a;--gd:#c9a13b;--dm:#3e0a16}
+:root[data-theme]{color-scheme:only light}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:76px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Hind Siliguri","Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
@@ -146,7 +147,6 @@ nav{background:light-dark(rgba(255,255,255,.88),rgba(26,18,20,.88));backdrop-fil
 .stats div{background:var(--sf);border-radius:var(--r);box-shadow:var(--sh);padding:18px 20px}
 .stats b{color:var(--y)}
 :root[data-theme=dark] .stats b{color:var(--y2)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .stats b{color:var(--y2)}}
 .vals{border-top:0;display:grid;gap:12px}
 .vals div{border-bottom:0;background:var(--sf);border-radius:var(--r);box-shadow:var(--sh);padding:16px;align-items:center}
 .vals b{border-radius:12px}
