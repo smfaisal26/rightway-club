@@ -89,7 +89,7 @@ function publicState(): array {
   $c = cfgAll();
   $mem = array_values(array_map(fn($m) => ['id' => $m['id'], 'nm' => $m['nm'], 'biz' => $m['biz'], 'cat' => $m['cat'], 'ph' => $m['ph'], 'd' => $m['d'], 'show' => true, 'plan' => $m['plan'], 'since' => $m['since']], array_filter(rows('members'), fn($m) => !empty($m['show']))));
   $posts = array_values(array_filter(rows('posts'), fn($p) => ($p['st'] ?? '') === 'a'));
-  return ['plans' => $c['plans'] ?? [], 'comm' => $c['comm'] ?? [], 'set' => $c['set'] ?? new stdClass, 'gal' => $c['gal'] ?? [], 'refset' => refSet($c), 'events' => rows('events'), 'members' => $mem, 'posts' => $posts,
+  return ['plans' => $c['plans'] ?? [], 'comm' => $c['comm'] ?? [], 'set' => $c['set'] ?? new stdClass, 'gal' => $c['gal'] ?? [], 'events' => rows('events'), 'members' => $mem, 'posts' => $posts,
     'apps' => [], 'pays' => [], 'exps' => [], 'learn' => [], 'notes' => [], 'staff' => [], 'wd' => []];
 }
 
@@ -103,7 +103,7 @@ case 'state': {
       $s['pays'] = array_values(array_filter(rows('pays'), fn($p) => $p['m'] === $u['ref']));
       $s['posts'] = array_values(array_filter(rows('posts'), fn($p) => ($p['st'] ?? '') === 'a' || $p['m'] === $u['ref']));
       $s['learn'] = rows('learn');
-      if ($m) { $all = refStats(); $me = $all[$m['id']] ?? ['e' => [0,0,0], 'wd' => 0, 'pend' => 0, 'earn' => 0, 'bal' => 0]; unset($me['n']);
+      if ($m) { $all = refStats(); $me = $all[$m['id']] ?? ['e' => [0,0,0], 'wd' => 0, 'pend' => 0, 'earn' => 0, 'bal' => 0]; unset($me['n'], $me['e']);
         $s['refme'] = $me; $s['wd'] = array_values(array_filter(rows('wd'), fn($w) => ($w['m'] ?? '') === $m['id'])); }
     } else {
       $P = perms();
@@ -116,6 +116,7 @@ case 'state': {
       if (in_array('notif', $P)) $s['notes'] = rows('notes');
       if (array_intersect($P, ['mems','pays'])) $s['refs'] = refStats();
       if (in_array('pays', $P)) $s['wd'] = rows('wd');
+      if (in_array('mship', $P)) $s['refset'] = refSet(cfgAll());
       if (in_array('staff', $P)) { $s['staff'] = rows('staff'); foreach ($s['staff'] as &$st) { $usr = q('SELECT login FROM users WHERE ref=?', [$st['id']])->fetch(); $st['login'] = $usr['login'] ?? ''; } unset($st); }
     }
   }
