@@ -59,14 +59,35 @@ $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($a !== 'state' && !$isPost) fail('method');
 
 // collection -> module that may edit it
-$COLL_MOD = ['members' => 'mems', 'apps' => 'mems', 'pays' => 'pays', 'events' => 'evm', 'posts' => 'posts', 'learn' => 'learn', 'notes' => 'notif', 'exps' => 'reports', 'staff' => 'staff'];
-$CFG_MOD = ['plans' => 'mship', 'comm' => 'settings', 'set' => 'settings', 'gal' => 'evm'];
+$COLL_MOD = ['members' => 'mems', 'apps' => 'mems', 'pays' => 'pays', 'events' => 'evm', 'posts' => 'posts', 'learn' => 'learn', 'notes' => 'notif', 'exps' => 'reports', 'staff' => 'staff', 'refpay' => 'pays'];
+$CFG_MOD = ['plans' => 'mship', 'comm' => 'settings', 'set' => 'settings', 'gal' => 'evm', 'refset' => 'mship'];
+
+function cfgAll(): array { $c = []; foreach (rows('cfg') as $x) $c[$x['_k']] = $x['v']; return $c; }
+function refSet(array $c): array { $r = $c['refset'] ?? []; $l = array_map('floatval', array_slice(array_pad((array)($r['l'] ?? []), 3, 0), 0, 3)); return ['on' => (bool)($r['on'] ?? true), 'l' => $l]; }
+// 3-level referral: counts per level, commission earned per level (from verified payments), payouts recorded
+function refStats(): array {
+  $c = cfgAll(); $rs = refSet($c); $pct = $rs['on'] ? $rs['l'] : [0, 0, 0]; $plans = $c['plans'] ?? [];
+  $mems = []; foreach (rows('members') as $m) $mems[$m['id']] = $m;
+  $kids = []; foreach ($mems as $id => $m) { $r = $m['ref'] ?? ''; if ($r !== '' && isset($mems[$r])) $kids[$r][] = $id; }
+  $out = [];
+  foreach ($mems as $id => $m) {
+    $l1 = $kids[$id] ?? []; $l2 = []; foreach ($l1 as $x) $l2 = array_merge($l2, $kids[$x] ?? []); $l3 = []; foreach ($l2 as $x) $l3 = array_merge($l3, $kids[$x] ?? []);
+    $out[$id] = ['n' => [count($l1), count($l2), count($l3)], 'e' => [0, 0, 0], 'paid' => 0, 'l1' => $l1];
+  }
+  foreach (rows('pays') as $p) {
+    if (($p['p'] ?? 0) !== 1 || !isset($mems[$p['m'] ?? ''])) continue;
+    $payer = $mems[$p['m']]; $fee = (float)($plans[$payer['plan'] ?? 0]['fee'] ?? 0); $up = $payer['ref'] ?? '';
+    for ($k = 0; $k < 3; $k++) { if ($up === '' || !isset($out[$up])) break; $out[$up]['e'][$k] += round($fee * $pct[$k] / 100, 2); $up = $mems[$up]['ref'] ?? ''; }
+  }
+  foreach (rows('refpay') as $r) if (isset($out[$r['m'] ?? ''])) $out[$r['m']]['paid'] += (float)($r['a'] ?? 0);
+  return $out;
+}
 
 function publicState(): array {
-  $c = []; foreach (rows('cfg') as $x) $c[$x['_k']] = $x['v'];
+  $c = cfgAll();
   $mem = array_values(array_map(fn($m) => ['id' => $m['id'], 'nm' => $m['nm'], 'biz' => $m['biz'], 'cat' => $m['cat'], 'ph' => $m['ph'], 'd' => $m['d'], 'show' => true, 'plan' => $m['plan'], 'since' => $m['since']], array_filter(rows('members'), fn($m) => !empty($m['show']))));
   $posts = array_values(array_filter(rows('posts'), fn($p) => ($p['st'] ?? '') === 'a'));
-  return ['plans' => $c['plans'] ?? [], 'comm' => $c['comm'] ?? [], 'set' => $c['set'] ?? new stdClass, 'gal' => $c['gal'] ?? [], 'events' => rows('events'), 'members' => $mem, 'posts' => $posts,
+  return ['plans' => $c['plans'] ?? [], 'comm' => $c['comm'] ?? [], 'set' => $c['set'] ?? new stdClass, 'gal' => $c['gal'] ?? [], 'refset' => refSet($c), 'events' => rows('events'), 'members' => $mem, 'posts' => $posts,
     'apps' => [], 'pays' => [], 'exps' => [], 'learn' => [], 'notes' => [], 'staff' => []];
 }
 
@@ -80,6 +101,9 @@ case 'state': {
       $s['pays'] = array_values(array_filter(rows('pays'), fn($p) => $p['m'] === $u['ref']));
       $s['posts'] = array_values(array_filter(rows('posts'), fn($p) => ($p['st'] ?? '') === 'a' || $p['m'] === $u['ref']));
       $s['learn'] = rows('learn');
+      if ($m) { $all = refStats(); $me = $all[$m['id']] ?? ['n' => [0,0,0], 'e' => [0,0,0], 'paid' => 0, 'l1' => []];
+        $me['l1'] = array_values(array_filter(array_map(function ($id) { $x = doc('members', $id); return $x ? ['nm' => $x['nm'], 'biz' => $x['biz'], 'jd' => $x['jd'] ?? ''] : null; }, $me['l1'])));
+        $s['refme'] = $me; }
     } else {
       $P = perms();
       if ($u['role'] === 'staff') { $st = doc('staff', $u['ref']); $s['me']['name'] = $st['nm'] ?? $u['login']; } else { $pr = doc('uprof', $u['id']) ?: []; $s['me']['name'] = ($pr['nm'] ?? '') ?: 'Admin'; $s['me']['ph'] = $pr['ph'] ?? ''; }
@@ -89,6 +113,8 @@ case 'state': {
       if (array_intersect($P, ['pays','reports','dash','mems'])) $s['pays'] = rows('pays');
       if (array_intersect($P, ['reports'])) $s['exps'] = rows('exps');
       if (in_array('notif', $P)) $s['notes'] = rows('notes');
+      if (array_intersect($P, ['mems','pays'])) $s['refs'] = refStats();
+      if (in_array('pays', $P)) $s['refpay'] = rows('refpay');
       if (in_array('staff', $P)) { $s['staff'] = rows('staff'); foreach ($s['staff'] as &$st) { $usr = q('SELECT login FROM users WHERE ref=?', [$st['id']])->fetch(); $st['login'] = $usr['login'] ?? ''; } unset($st); }
     }
   }
@@ -115,8 +141,9 @@ case 'apply': {
   if ($nm === '' || $ph === '' || $biz === '') fail('missing');
   if (count(array_filter(rows('apps'), fn($x) => $x['st'] === 'p')) > 300) fail('busy', 429);
   $pl = []; foreach (rows('cfg') as $x) if ($x['_k'] === 'plans') $pl = $x['v'];
+  $ref = str($in['ref'] ?? '', 40); if ($ref !== '' && !doc('members', $ref)) fail('bad_ref');
   $pi = (int)($in['plan'] ?? 0); if (!isset($pl[$pi]) || !empty($pl[$pi]['off'])) fail('bad_plan');
-  $id = nid('a'); put('apps', $id, ['id' => $id, 'nm' => $nm, 'ph' => $ph, 'biz' => $biz, 'cat' => (int)($in['cat'] ?? 0), 'plan' => (int)($in['plan'] ?? 0), 'msg' => str($in['msg'] ?? '', 600), 'st' => 'p', 'dt' => date('Y-m-d')]);
+  $id = nid('a'); put('apps', $id, ['id' => $id, 'nm' => $nm, 'ph' => $ph, 'biz' => $biz, 'cat' => (int)($in['cat'] ?? 0), 'plan' => (int)($in['plan'] ?? 0), 'msg' => str($in['msg'] ?? '', 600), 'st' => 'p', 'dt' => date('Y-m-d'), 'ref' => $ref]);
   out(['ok' => true]);
 }
 // ---- member actions ----
@@ -168,7 +195,7 @@ case 'approve': {
   need('mems'); $ap = doc('apps', str($in['id'] ?? '', 40)); if (!$ap || $ap['st'] !== 'p') fail('nf', 404);
   $login = normphone($ap['ph']); if ($login === '' || q('SELECT 1 FROM users WHERE login=?', [$login])->fetch()) fail('phone_taken');
   $id = nid('m'); $mo = date('Y-m');
-  put('members', $id, ['id' => $id, 'nm' => $ap['nm'], 'biz' => $ap['biz'], 'cat' => $ap['cat'], 'plan' => $ap['plan'], 'ph' => $ap['ph'], 'd' => $ap['msg'] ?? '', 'show' => true, 'since' => $mo, 'jd' => date('Y-m-d')]);
+  put('members', $id, ['id' => $id, 'nm' => $ap['nm'], 'biz' => $ap['biz'], 'cat' => $ap['cat'], 'plan' => $ap['plan'], 'ph' => $ap['ph'], 'd' => $ap['msg'] ?? '', 'show' => true, 'since' => $mo, 'jd' => date('Y-m-d'), 'ref' => (string)($ap['ref'] ?? '')]);
   $pid = nid('p'); put('pays', $pid, ['id' => $pid, 'm' => $id, 'mo' => $mo, 'p' => 0, 'me' => '', 'trx' => '']);
   $ap['st'] = 'a'; put('apps', $ap['id'], $ap);
   $pw = genpw(); q('INSERT INTO users(id,login,pass,role,ref) VALUES(?,?,?,?,?)', [nid('u'), $login, password_hash($pw, PASSWORD_DEFAULT), 'member', $id]);
