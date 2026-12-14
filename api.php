@@ -2,6 +2,7 @@
 // RIGHTWAY CLUB API: one file, PDO (MySQL on cPanel, SQLite for local tests).
 // Credentials live OUTSIDE the web root and the git repo.
 declare(strict_types=1);
+date_default_timezone_set('Asia/Dhaka');
 $CFG_FILE = getenv('RW_CONFIG') ?: dirname(__DIR__) . '/rightway_config.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -167,7 +168,7 @@ case 'approve': {
   need('mems'); $ap = doc('apps', str($in['id'] ?? '', 40)); if (!$ap || $ap['st'] !== 'p') fail('nf', 404);
   $login = normphone($ap['ph']); if ($login === '' || q('SELECT 1 FROM users WHERE login=?', [$login])->fetch()) fail('phone_taken');
   $id = nid('m'); $mo = date('Y-m');
-  put('members', $id, ['id' => $id, 'nm' => $ap['nm'], 'biz' => $ap['biz'], 'cat' => $ap['cat'], 'plan' => $ap['plan'], 'ph' => $ap['ph'], 'd' => $ap['msg'] ?? '', 'show' => true, 'since' => $mo]);
+  put('members', $id, ['id' => $id, 'nm' => $ap['nm'], 'biz' => $ap['biz'], 'cat' => $ap['cat'], 'plan' => $ap['plan'], 'ph' => $ap['ph'], 'd' => $ap['msg'] ?? '', 'show' => true, 'since' => $mo, 'jd' => date('Y-m-d')]);
   $pid = nid('p'); put('pays', $pid, ['id' => $pid, 'm' => $id, 'mo' => $mo, 'p' => 0, 'me' => '', 'trx' => '']);
   $ap['st'] = 'a'; put('apps', $ap['id'], $ap);
   $pw = genpw(); q('INSERT INTO users(id,login,pass,role,ref) VALUES(?,?,?,?,?)', [nid('u'), $login, password_hash($pw, PASSWORD_DEFAULT), 'member', $id]);
