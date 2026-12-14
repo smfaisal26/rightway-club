@@ -34,6 +34,14 @@ function nid(string $p): string { return $p . bin2hex(random_bytes(6)); }
 function str($v, int $max = 500): string { return mb_substr(trim((string)($v ?? '')), 0, $max); }
 function genpw(): string { $c = 'abcdefghjkmnpqrstuvwxyz23456789'; $s = ''; for ($i = 0; $i < 8; $i++) $s .= $c[random_int(0, strlen($c) - 1)]; return $s; }
 function normphone(string $p): string { return preg_replace('/[^0-9a-zA-Z_@.]/', '', $p); }
+function email($v): string { $e = mb_strtolower(str($v, 120)); if ($e !== '' && !filter_var($e, FILTER_VALIDATE_EMAIL)) fail('bad_email'); return $e; }
+function sendMail(string $to, string $subj, string $body): bool {
+  global $CFG;
+  if (!empty($CFG['mail_log'])) { file_put_contents($CFG['mail_log'], "To: $to\nSubject: $subj\n$body\n----\n", FILE_APPEND); return true; }
+  $from = $CFG['mail_from'] ?? 'no-reply@rightwayclub.com';
+  $h = "From: RIGHTWAY CLUB <$from>\r\nReply-To: $from\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64";
+  return @mail($to, '=?UTF-8?B?' . base64_encode($subj) . '?=', chunk_split(base64_encode($body)), $h, '-f' . $from);
+}
 
 // ---- session ----
 session_name('rwsid');
@@ -110,7 +118,7 @@ case 'state': {
       if ($u['role'] === 'staff') { $st = doc('staff', $u['ref']); $s['me']['name'] = $st['nm'] ?? $u['login']; } else { $pr = doc('uprof', $u['id']) ?: []; $s['me']['name'] = ($pr['nm'] ?? '') ?: 'Admin'; $s['me']['ph'] = $pr['ph'] ?? ''; }
       if ($u['role'] === 'staff') $s['me']['ph'] = $st['ph'] ?? '';
       $s['members'] = rows('members'); $s['posts'] = rows('posts'); $s['learn'] = rows('learn');
-      if (array_intersect($P, ['mems','dash'])) $s['apps'] = rows('apps');
+      if (array_intersect($P, ['mems','dash'])) $s['apps'] = array_map(function ($a) { $a['ownpw'] = !empty($a['pwh']); unset($a['pwh']); return $a; }, rows('apps'));
       if (array_intersect($P, ['pays','reports','dash','mems'])) $s['pays'] = rows('pays');
       if (array_intersect($P, ['reports'])) $s['exps'] = rows('exps');
       if (in_array('notif', $P)) $s['notes'] = rows('notes');
@@ -138,14 +146,44 @@ case 'password': {
   $new = (string)($in['new'] ?? ''); if (mb_strlen($new) < 8) fail('short');
   q('UPDATE users SET pass=? WHERE id=?', [password_hash($new, PASSWORD_DEFAULT), $u['id']]); out(['ok' => true]);
 }
+case 'pwforgot': {
+  $ip = 'f:' . ($_SERVER['REMOTE_ADDR'] ?? '?'); $now = time();
+  q('DELETE FROM attempts WHERE t<?', [$now - 900]);
+  if ((int)q('SELECT COUNT(*) c FROM attempts WHERE ip=?', [$ip])->fetch()['c'] >= 5) fail('too_many', 429);
+  q('INSERT INTO attempts(ip,t) VALUES(?,?)', [$ip, $now]);
+  $id = str($in['id'] ?? '', 120); $m = null;
+  if (strpos($id, '@') !== false) { $e = mb_strtolower($id); foreach (rows('members') as $x) if (($x['em'] ?? '') === $e) { $m = $x; break; } }
+  elseif ($id !== '') { $u = q('SELECT ref FROM users WHERE login=? AND role=?', [normphone($id), 'member'])->fetch(); if ($u) $m = doc('members', $u['ref']); }
+  if ($m && !empty($m['em'])) {
+    $u = q('SELECT id FROM users WHERE ref=? AND role=?', [$m['id'], 'member'])->fetch();
+    if ($u) {
+      foreach (q('SELECT id,data FROM docs WHERE coll=?', ['pwtok'])->fetchAll() as $r) { $d = json_decode($r['data'], true); if (($d['u'] ?? '') === $u['id'] || ($d['x'] ?? 0) < $now) del('pwtok', $r['id']); }
+      $tok = bin2hex(random_bytes(24)); put('pwtok', substr(hash('sha256', $tok), 0, 40), ['u' => $u['id'], 'x' => $now + 3600]);
+      $site = rtrim($CFG['site'] ?? 'https://rightwayclub.com', '/');
+      sendMail($m['em'], 'RIGHTWAY CLUB: পাসওয়ার্ড রিসেট / Password reset',
+        "প্রিয় {$m['nm']},\n\nনতুন পাসওয়ার্ড দিতে এই লিংকে যান (১ ঘণ্টা কাজ করবে):\n$site/member/?reset=$tok\n\nআপনি অনুরোধ না করে থাকলে এই ইমেইল উপেক্ষা করুন।\n\nTo set a new password, open the link above (valid for 1 hour). If you did not ask for this, ignore this email.\n\nRIGHTWAY CLUB");
+    }
+  }
+  out(['ok' => true]);
+}
+case 'pwreset': {
+  $tid = substr(hash('sha256', str($in['tok'] ?? '', 100)), 0, 40); $t = doc('pwtok', $tid);
+  if (!$t || ($t['x'] ?? 0) < time()) fail('bad_token');
+  $pw = (string)($in['pw'] ?? ''); if (strlen($pw) < 8 || strlen($pw) > 200) fail('pw_short');
+  q('UPDATE users SET pass=? WHERE id=?', [password_hash($pw, PASSWORD_DEFAULT), $t['u']]); del('pwtok', $tid);
+  out(['ok' => true]);
+}
 case 'apply': {
   $nm = str($in['nm'] ?? '', 80); $ph = str($in['ph'] ?? '', 20); $biz = str($in['biz'] ?? '', 100);
   if ($nm === '' || $ph === '' || $biz === '') fail('missing');
+  $em = email($in['em'] ?? ''); if ($em === '') fail('missing');
+  $pw = (string)($in['pw'] ?? ''); if (strlen($pw) < 8 || strlen($pw) > 200) fail('pw_short');
+  if (q('SELECT 1 FROM users WHERE login=?', [normphone($ph)])->fetch()) fail('phone_taken');
   if (count(array_filter(rows('apps'), fn($x) => $x['st'] === 'p')) > 300) fail('busy', 429);
   $pl = []; foreach (rows('cfg') as $x) if ($x['_k'] === 'plans') $pl = $x['v'];
   $ref = str($in['ref'] ?? '', 40); if ($ref !== '' && !doc('members', $ref)) fail('bad_ref');
   $pi = (int)($in['plan'] ?? 0); if (!isset($pl[$pi]) || !empty($pl[$pi]['off'])) fail('bad_plan');
-  $id = nid('a'); put('apps', $id, ['id' => $id, 'nm' => $nm, 'ph' => $ph, 'biz' => $biz, 'cat' => (int)($in['cat'] ?? 0), 'plan' => (int)($in['plan'] ?? 0), 'msg' => str($in['msg'] ?? '', 600), 'st' => 'p', 'dt' => date('Y-m-d'), 'ref' => $ref]);
+  $id = nid('a'); put('apps', $id, ['id' => $id, 'nm' => $nm, 'ph' => $ph, 'biz' => $biz, 'cat' => (int)($in['cat'] ?? 0), 'plan' => (int)($in['plan'] ?? 0), 'msg' => str($in['msg'] ?? '', 600), 'st' => 'p', 'dt' => date('Y-m-d'), 'ref' => $ref, 'em' => $em, 'pwh' => password_hash($pw, PASSWORD_DEFAULT)]);
   out(['ok' => true]);
 }
 // ---- member actions ----
@@ -167,6 +205,7 @@ case 'myprof': {
 case 'profile': {
   $m = member(); if (!$m) fail('login', 401);
   foreach (['nm' => 80, 'ph' => 20, 'biz' => 100, 'd' => 600, 'dg' => 80] as $k => $n) if (isset($in[$k])) $m[$k] = str($in[$k], $n);
+  if (isset($in['em'])) $m['em'] = email($in['em']);
   if (isset($in['cat'])) $m['cat'] = (int)$in['cat']; if (isset($in['show'])) $m['show'] = (bool)$in['show'];
   if (isset($in['soc']) && is_array($in['soc'])) { $soc = [];
     foreach (['bweb','bfb','bin','byt','btt','pfb','pin','pli'] as $k) { $v = str($in['soc'][$k] ?? '', 300); if ($v !== '' && !preg_match('~^https?://[^\s<>"]+$~i', $v)) fail('bad_url'); if ($v !== '') $soc[$k] = $v; }
@@ -215,6 +254,7 @@ case 'put': {
   $coll = (string)($in['coll'] ?? ''); $d = $in['data'] ?? null;
   if ($coll === 'cfg') { $k = (string)($in['id'] ?? ''); if (!isset($CFG_MOD[$k])) fail('bad'); need($CFG_MOD[$k]); put('cfg', $k, ['_k' => $k, 'v' => $d]); out(['ok' => true]); }
   if (!isset($COLL_MOD[$coll]) || !is_array($d)) fail('bad'); need($COLL_MOD[$coll]);
+  if ($coll === 'apps') { unset($d['pwh'], $d['ownpw']); $old = doc('apps', (string)($d['id'] ?? '')); if ($old && !empty($old['pwh'])) $d['pwh'] = $old['pwh']; }
   if ($coll === 'staff' && !in_array(me()['role'], ['admin'], true)) { $d['p'] = array_values(array_diff($d['p'] ?? [], ['staff'])); }
   if ($coll === 'pays' && ($d['p'] ?? 0) === 1 && !isset($d['amt'])) { $pm = doc('members', (string)($d['m'] ?? '')); $pl = cfgAll()['plans'] ?? []; $d['amt'] = (float)($pl[$pm['plan'] ?? 0]['fee'] ?? 0); }
   if ($coll === 'wd') { $old = doc('wd', (string)($d['id'] ?? '')); if (!$old) fail('nf', 404); $d = ['st' => in_array($d['st'] ?? '', ['p','a','r'], true) ? $d['st'] : $old['st']] + $old; }
@@ -230,11 +270,13 @@ case 'approve': {
   need('mems'); $ap = doc('apps', str($in['id'] ?? '', 40)); if (!$ap || $ap['st'] !== 'p') fail('nf', 404);
   $login = normphone($ap['ph']); if ($login === '' || q('SELECT 1 FROM users WHERE login=?', [$login])->fetch()) fail('phone_taken');
   $id = nid('m'); $mo = date('Y-m');
-  put('members', $id, ['id' => $id, 'nm' => $ap['nm'], 'biz' => $ap['biz'], 'cat' => $ap['cat'], 'plan' => $ap['plan'], 'ph' => $ap['ph'], 'd' => $ap['msg'] ?? '', 'show' => true, 'since' => $mo, 'jd' => date('Y-m-d'), 'ref' => (string)($ap['ref'] ?? '')]);
+  put('members', $id, ['id' => $id, 'nm' => $ap['nm'], 'biz' => $ap['biz'], 'cat' => $ap['cat'], 'plan' => $ap['plan'], 'ph' => $ap['ph'], 'd' => $ap['msg'] ?? '', 'show' => true, 'since' => $mo, 'jd' => date('Y-m-d'), 'ref' => (string)($ap['ref'] ?? ''), 'em' => (string)($ap['em'] ?? '')]);
   $pid = nid('p'); put('pays', $pid, ['id' => $pid, 'm' => $id, 'mo' => $mo, 'p' => 0, 'me' => '', 'trx' => '']);
   $ap['st'] = 'a'; put('apps', $ap['id'], $ap);
-  $pw = genpw(); q('INSERT INTO users(id,login,pass,role,ref) VALUES(?,?,?,?,?)', [nid('u'), $login, password_hash($pw, PASSWORD_DEFAULT), 'member', $id]);
-  out(['ok' => true, 'login' => $login, 'password' => $pw]);
+  $own = !empty($ap['pwh']); $pw = $own ? '' : genpw();
+  q('INSERT INTO users(id,login,pass,role,ref) VALUES(?,?,?,?,?)', [nid('u'), $login, $own ? $ap['pwh'] : password_hash($pw, PASSWORD_DEFAULT), 'member', $id]);
+  unset($ap['pwh']); put('apps', $ap['id'], $ap);
+  out(['ok' => true, 'login' => $login, 'password' => $pw, 'own' => $own]);
 }
 case 'resetpw': {
   $ref = str($in['id'] ?? '', 40); $isStaff = (bool)doc('staff', $ref); need($isStaff ? 'staff' : 'mems');
