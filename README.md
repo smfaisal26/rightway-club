@@ -6,3 +6,6 @@ RIGHTWAY CLUB-এর ওয়েবসাইট (rightwayclub.com)। একট
 - `#member` ও `#admin`: ডেমো প্যানেল, ডেটা শুধু ব্রাউজারের localStorage-এ থাকে। আসল লগইন ও ডেটাবেস এখনো যুক্ত হয়নি।
 
 ডিপ্লয়: cPanel File Manager-এ `public_html`-এ `index.html` আপলোড।
+
+## আপডেট দেওয়া
+cPanel → Git Version Control → rightway-club → Manage → Pull or Deploy → "Update from Remote", তারপর "Deploy HEAD Commit"। `.cpanel.yml` ফাইলটা `index.html` কে `/home/paikarin/rightwayclub.com/` এ কপি করে।

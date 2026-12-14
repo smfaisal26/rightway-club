@@ -1,0 +1,5 @@
+---
+deployment:
+  tasks:
+    - export DEPLOYPATH=/home/paikarin/rightwayclub.com/
+    - /bin/cp index.html $DEPLOYPATH
