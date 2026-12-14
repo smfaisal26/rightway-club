@@ -208,7 +208,6 @@ tr:last-child td{border-bottom:0}
  <div class="links" id="links"></div>
  <button class="btn o s" id="lang">English</button>
  <a class="btn o s" href="#member" data-t="mlogin">মেম্বার লগইন</a>
- <a class="btn s" href="#admin" data-t="admin">অ্যাডমিন</a>
 </div></nav>
 
 <div id="site">
@@ -364,7 +363,7 @@ demo:['ডেমো প্যানেল: সব ডেটা শুধু এ�
 pickm:['ডেমোর জন্য একজন সদস্য বেছে নিন','Pick a member for the demo'],login:['লগইন','Log in'],
 choose:['বেছে নিন','Choose'],search:['নাম বা ব্যবসা খুঁজুন','Search name or business'],all:['সব ধরন','All types'],
 smem:['সক্রিয় সদস্য','Active members'],sev:['এ বছরের ইভেন্ট','Events this year'],scat:['ব্যবসার ধরন','Business types'],
-nav:[['about','আমাদের সম্পর্কে','About'],['membership','মেম্বারশিপ','Membership'],['events','ইভেন্ট','Events'],['directory','ডিরেক্টরি','Directory'],['gallery','গ্যালারি','Gallery'],['contact','যোগাযোগ','Contact']],
+nav:[['membership','মেম্বারশিপ','Membership'],['events','ইভেন্ট','Events'],['directory','ডিরেক্টরি','Directory'],['gallery','গ্যালারি','Gallery']],
 // panels
 dash:['ড্যাশবোর্ড','Dashboard'],apps:['আবেদন','Applications'],mems:['সদস্য','Members'],evm:['ইভেন্ট','Events'],pays:['ফি ও পেমেন্ট','Fees & payments'],galm:['গ্যালারি','Gallery'],
 logout:['লগআউট','Log out'],site:['ওয়েবসাইটে ফিরুন','Back to website'],profile:['প্রোফাইল','Profile'],myev:['আমার ইভেন্ট','My events'],myfee:['আমার ফি','My fees'],
@@ -413,7 +412,7 @@ creds:['লগইন তথ্য (একবারই দেখানো হচ�
 mlhint:['অনুমোদনের পর অ্যাডমিন আপনাকে পাসওয়ার্ড পাঠাবেন।','The admin sends your password after approval.'],asadmin:['আপনি অ্যাডমিন হিসেবে লগইন আছেন।','You are logged in as admin.'],
 noev:['শীঘ্রই নতুন ইভেন্ট আসছে।','New events coming soon.'],nodir:['এখনো কোনো সদস্য তালিকায় নেই।','No members listed yet.'],nogal:['শীঘ্রই ছবি যোগ হবে।','Photos coming soon.'],loading:['লোড হচ্ছে…','Loading…'],
 notifnote:['এখনো SMS/ইমেইল সার্ভিস যুক্ত হয়নি, তাই বার্তা শুধু ইতিহাসে জমা থাকে, কাউকে পাঠানো হয় না।','No SMS/email service is connected yet, so messages are only logged, not sent.'],queued:['ইতিহাসে জমা হয়েছে (পাঠানো হয়নি)','Logged (not sent)']});
-D.nav.splice(4,0,['posts','বিজনেস পোস্ট','Posts']);
+D.nav.splice(3,0,['posts','বিজনেস পোস্ট','Posts']);
 const MODS=['dash','mems','mship','pays','evm','posts','learn','notif','reports','staff','settings'];
 let S={plans:[],comm:[],set:{name:'RIGHTWAY CLUB'},gal:[],events:[],members:[],posts:[],apps:[],pays:[],exps:[],learn:[],notes:[],staff:[]},ME=null,flash='';
 async function api(a,body){
