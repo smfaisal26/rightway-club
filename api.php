@@ -87,7 +87,7 @@ function refStats(): array {
 
 function publicState(): array {
   $c = cfgAll();
-  $mem = array_values(array_map(fn($m) => ['id' => $m['id'], 'nm' => $m['nm'], 'biz' => $m['biz'], 'cat' => $m['cat'], 'ph' => $m['ph'], 'd' => $m['d'], 'show' => true, 'plan' => $m['plan'], 'since' => $m['since'], 'pic' => $m['pic'] ?? ''], array_filter(rows('members'), fn($m) => !empty($m['show']))));
+  $mem = array_values(array_map(fn($m) => ['id' => $m['id'], 'nm' => $m['nm'], 'biz' => $m['biz'], 'cat' => $m['cat'], 'ph' => $m['ph'], 'd' => $m['d'], 'show' => true, 'plan' => $m['plan'], 'since' => $m['since'], 'pic' => $m['pic'] ?? '', 'dg' => $m['dg'] ?? '', 'jd' => $m['jd'] ?? ''], array_filter(rows('members'), fn($m) => !empty($m['show']))));
   $posts = array_values(array_filter(rows('posts'), fn($p) => ($p['st'] ?? '') === 'a'));
   return ['plans' => $c['plans'] ?? [], 'comm' => $c['comm'] ?? [], 'set' => $c['set'] ?? new stdClass, 'gal' => $c['gal'] ?? [], 'events' => rows('events'), 'members' => $mem, 'posts' => $posts,
     'apps' => [], 'pays' => [], 'exps' => [], 'learn' => [], 'notes' => [], 'staff' => [], 'wd' => []];
@@ -166,7 +166,7 @@ case 'myprof': {
 }
 case 'profile': {
   $m = member(); if (!$m) fail('login', 401);
-  foreach (['nm' => 80, 'ph' => 20, 'biz' => 100, 'd' => 600] as $k => $n) if (isset($in[$k])) $m[$k] = str($in[$k], $n);
+  foreach (['nm' => 80, 'ph' => 20, 'biz' => 100, 'd' => 600, 'dg' => 80] as $k => $n) if (isset($in[$k])) $m[$k] = str($in[$k], $n);
   if (isset($in['cat'])) $m['cat'] = (int)$in['cat']; if (isset($in['show'])) $m['show'] = (bool)$in['show'];
   if (isset($in['pic'])) { $pic = str($in['pic'], 80); if ($pic !== '' && (!preg_match('~^/uploads/[a-f0-9]{24}\.(jpg|png|webp)$~', $pic) || !is_file(__DIR__ . $pic))) fail('bad_img'); $m['pic'] = $pic; }
   put('members', $m['id'], $m); out(['ok' => true]);

@@ -4,7 +4,8 @@ deployment:
     - export DEPLOYPATH=/home/paikarin/rightwayclub.com/
     - /bin/cp index.html $DEPLOYPATH
     - /bin/cp api.php $DEPLOYPATH
-    - /bin/mkdir -p ${DEPLOYPATH}admin ${DEPLOYPATH}member ${DEPLOYPATH}register ${DEPLOYPATH}uploads
+    - /bin/mkdir -p ${DEPLOYPATH}admin ${DEPLOYPATH}member ${DEPLOYPATH}register ${DEPLOYPATH}uploads ${DEPLOYPATH}profile
     - /bin/cp index.html ${DEPLOYPATH}admin/index.html
     - /bin/cp index.html ${DEPLOYPATH}member/index.html
     - /bin/cp index.html ${DEPLOYPATH}register/index.html
+    - /bin/cp index.html ${DEPLOYPATH}profile/index.html
