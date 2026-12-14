@@ -3,6 +3,7 @@
 // Credentials live OUTSIDE the web root and the git repo.
 declare(strict_types=1);
 date_default_timezone_set('Asia/Dhaka');
+ini_set('display_errors', '0'); // warnings must never break the JSON output
 $CFG_FILE = getenv('RW_CONFIG') ?: dirname(__DIR__) . '/rightway_config.php';
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -33,11 +34,15 @@ function put(string $coll, string $id, $data): void {
 function del(string $coll, string $id): void { q('DELETE FROM docs WHERE coll=? AND id=?', [$coll, $id]); }
 function nid(string $p): string { return $p . bin2hex(random_bytes(6)); }
 function str($v, int $max = 500): string { return mb_substr(trim((string)($v ?? '')), 0, $max); }
+function limit(string $key, int $max): void { $now = time(); q('DELETE FROM attempts WHERE t<?', [$now - 900]);
+  $ip = substr($key . ':' . ($_SERVER['REMOTE_ADDR'] ?? '?'), 0, 64);
+  if ((int)q('SELECT COUNT(*) c FROM attempts WHERE ip=?', [$ip])->fetch()['c'] >= $max) fail('too_many', 429);
+  q('INSERT INTO attempts(ip,t) VALUES(?,?)', [$ip, $now]); }
 function genpw(): string { $c = 'abcdefghjkmnpqrstuvwxyz23456789'; $s = ''; for ($i = 0; $i < 8; $i++) $s .= $c[random_int(0, strlen($c) - 1)]; return $s; }
 function normphone(string $p): string { return preg_replace('/[^0-9a-zA-Z_@.]/', '', $p); }
 function email($v): string { $e = mb_strtolower(str($v, 120)); if ($e !== '' && !filter_var($e, FILTER_VALIDATE_EMAIL)) fail('bad_email'); return $e; }
 function smtpSend(string $to, string $subj, string $body, string $from): bool {
-  global $CFG;
+  global $CFG; if (preg_match('/[\r\n<>]/', $to . $from)) throw new RuntimeException('bad address');
   $host = $CFG['smtp_host'] ?? 'localhost'; $port = (int)($CFG['smtp_port'] ?? 465); $sec = $CFG['smtp_secure'] ?? ($port === 465 ? 'ssl' : ($port === 587 ? 'tls' : 'none'));
   $loc = in_array($host, ['localhost', '127.0.0.1'], true);
   $ctx = stream_context_create(['ssl' => ['verify_peer' => !$loc, 'verify_peer_name' => !$loc, 'allow_self_signed' => $loc]]);
@@ -54,7 +59,7 @@ function smtpSend(string $to, string $subj, string $body, string $from): bool {
   fwrite($fp, $msg . ".\r\n"); $rd(250); @fwrite($fp, "QUIT\r\n"); fclose($fp); return true;
 }
 function sendMail(string $to, string $subj, string $body): bool {
-  global $CFG;
+  global $CFG; if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return false;
   if (!empty($CFG['mail_log'])) { file_put_contents($CFG['mail_log'], "To: $to\nSubject: $subj\n$body\n----\n", FILE_APPEND); return true; }
   $from = $CFG['mail_from'] ?? ($CFG['smtp_user'] ?? 'no-reply@rightwayclub.com');
   if (!empty($CFG['smtp_pass'])) { try { return smtpSend($to, $subj, $body, $from); } catch (Throwable $e) { error_log('rightway: smtp failed: ' . $e->getMessage()); return false; } }
@@ -84,7 +89,7 @@ $a = $_GET['a'] ?? '';
 $in = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if (($_SERVER['HTTP_X_RW'] ?? '') !== '1') fail('bad_request'); // blocks cross-site form posts
-  $in = json_decode(file_get_contents('php://input') ?: '{}', true) ?: [];
+  $in = json_decode(file_get_contents('php://input') ?: '{}', true); if (!is_array($in)) $in = [];
 }
 $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($a !== 'state' && !$isPost) fail('method');
@@ -172,10 +177,7 @@ case 'password': {
   q('UPDATE users SET pass=? WHERE id=?', [password_hash($new, PASSWORD_DEFAULT), $u['id']]); out(['ok' => true]);
 }
 case 'pwforgot': {
-  $ip = 'f:' . ($_SERVER['REMOTE_ADDR'] ?? '?'); $now = time();
-  q('DELETE FROM attempts WHERE t<?', [$now - 900]);
-  if ((int)q('SELECT COUNT(*) c FROM attempts WHERE ip=?', [$ip])->fetch()['c'] >= 5) fail('too_many', 429);
-  q('INSERT INTO attempts(ip,t) VALUES(?,?)', [$ip, $now]);
+  limit('f', 5); $now = time();
   $id = str($in['id'] ?? '', 120); $m = null;
   if (strpos($id, '@') !== false) { $e = mb_strtolower($id); foreach (rows('members') as $x) if (($x['em'] ?? '') === $e) { $m = $x; break; } }
   elseif ($id !== '') { $u = q('SELECT ref FROM users WHERE login=? AND role=?', [normphone($id), 'member'])->fetch(); if ($u) $m = doc('members', $u['ref']); }
@@ -192,6 +194,7 @@ case 'pwforgot': {
   out(['ok' => true]);
 }
 case 'pwreset': {
+  limit('r', 20);
   $tid = substr(hash('sha256', str($in['tok'] ?? '', 100)), 0, 40); $t = doc('pwtok', $tid);
   if (!$t || ($t['x'] ?? 0) < time()) fail('bad_token');
   $pw = (string)($in['pw'] ?? ''); if (strlen($pw) < 8 || strlen($pw) > 200) fail('pw_short');
@@ -201,6 +204,9 @@ case 'pwreset': {
 case 'apply': {
   $nm = str($in['nm'] ?? '', 80); $ph = str($in['ph'] ?? '', 20); $biz = str($in['biz'] ?? '', 100);
   if ($nm === '' || $ph === '' || $biz === '') fail('missing');
+  if (strlen(preg_replace('/[^0-9]/', '', $ph)) < 6) fail('bad_phone');
+  if (count(array_filter(rows('apps'), fn($x) => $x['st'] === 'p' && normphone($x['ph']) === normphone($ph)))) fail('phone_taken');
+  limit('a', 10);
   $em = email($in['em'] ?? ''); if ($em === '') fail('missing');
   $pw = (string)($in['pw'] ?? ''); if (strlen($pw) < 8 || strlen($pw) > 200) fail('pw_short');
   if (q('SELECT 1 FROM users WHERE login=?', [normphone($ph)])->fetch()) fail('phone_taken');
@@ -216,6 +222,7 @@ case 'wdreq': {
   $m = member(); if (!$m) fail('login', 401);
   $amt = round((float)($in['a'] ?? 0), 2); $me = str($in['me'] ?? '', 20); $acc = str($in['acc'] ?? '', 30);
   if ($amt <= 0 || $me === '' || $acc === '') fail('missing');
+  $lk = fopen(sys_get_temp_dir() . '/rightway_wd.lock', 'c'); if ($lk) flock($lk, LOCK_EX);
   $st = refStats()[$m['id']] ?? ['bal' => 0]; if ($amt > $st['bal']) fail('low_balance');
   $id = nid('w'); put('wd', $id, ['id' => $id, 'm' => $m['id'], 'a' => $amt, 'me' => $me, 'acc' => $acc, 'st' => 'p', 'dt' => date('Y-m-d')]);
   out(['ok' => true]);
@@ -287,8 +294,8 @@ case 'put': {
 }
 case 'del': {
   $coll = (string)($in['coll'] ?? ''); if (!isset($COLL_MOD[$coll])) fail('bad'); need($COLL_MOD[$coll]);
-  $id = str($in['id'] ?? '', 40); del($coll, $id);
-  if ($coll === 'members' || $coll === 'staff') q('DELETE FROM users WHERE ref=?', [$id]);
+  $id = str($in['id'] ?? '', 40); if ($id === '') fail('bad'); del($coll, $id);
+  if ($coll === 'members' || $coll === 'staff') q('DELETE FROM users WHERE ref=? AND role=?', [$id, $coll === 'members' ? 'member' : 'staff']);
   out(['ok' => true]);
 }
 case 'approve': {
@@ -304,9 +311,9 @@ case 'approve': {
   out(['ok' => true, 'login' => $login, 'password' => $pw, 'own' => $own]);
 }
 case 'resetpw': {
-  $ref = str($in['id'] ?? '', 40); $isStaff = (bool)doc('staff', $ref); need($isStaff ? 'staff' : 'mems');
+  $ref = str($in['id'] ?? '', 40); if ($ref === '') fail('bad'); $isStaff = (bool)doc('staff', $ref); need($isStaff ? 'staff' : 'mems');
   if ($isStaff && me()['role'] !== 'admin') fail('forbidden', 403);
-  $u = q('SELECT id,login FROM users WHERE ref=?', [$ref])->fetch();
+  $u = q('SELECT id,login FROM users WHERE ref=? AND role IN (\'member\',\'staff\')', [$ref])->fetch();
   $pw = genpw();
   if ($u) q('UPDATE users SET pass=? WHERE id=?', [password_hash($pw, PASSWORD_DEFAULT), $u['id']]);
   else { $m = doc('members', $ref); if (!$m) fail('nf', 404); $login = normphone($m['ph']); if (q('SELECT 1 FROM users WHERE login=?', [$login])->fetch()) fail('phone_taken'); q('INSERT INTO users(id,login,pass,role,ref) VALUES(?,?,?,?,?)', [nid('u'), $login, password_hash($pw, PASSWORD_DEFAULT), 'member', $ref]); $u = ['login' => $login]; }

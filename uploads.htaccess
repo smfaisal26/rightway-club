@@ -1,0 +1,9 @@
+# Uploaded images only: never run scripts here
+<FilesMatch "\.(?i:php\d*|phtml|phar|pht|cgi|pl|py|sh|s?html?|svg|js)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options nosniff
+</IfModule>
