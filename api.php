@@ -112,6 +112,8 @@ case 'apply': {
   $nm = str($in['nm'] ?? '', 80); $ph = str($in['ph'] ?? '', 20); $biz = str($in['biz'] ?? '', 100);
   if ($nm === '' || $ph === '' || $biz === '') fail('missing');
   if (count(array_filter(rows('apps'), fn($x) => $x['st'] === 'p')) > 300) fail('busy', 429);
+  $pl = []; foreach (rows('cfg') as $x) if ($x['_k'] === 'plans') $pl = $x['v'];
+  $pi = (int)($in['plan'] ?? 0); if (!isset($pl[$pi]) || !empty($pl[$pi]['off'])) fail('bad_plan');
   $id = nid('a'); put('apps', $id, ['id' => $id, 'nm' => $nm, 'ph' => $ph, 'biz' => $biz, 'cat' => (int)($in['cat'] ?? 0), 'plan' => (int)($in['plan'] ?? 0), 'msg' => str($in['msg'] ?? '', 600), 'st' => 'p', 'dt' => date('Y-m-d')]);
   out(['ok' => true]);
 }
