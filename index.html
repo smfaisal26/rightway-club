@@ -451,8 +451,8 @@ let S={plans:[],comm:[],set:{name:'RIGHTWAY CLUB'},gal:[],events:[],members:[],p
 async function api(a,body){
  const r=await fetch('/api.php?a='+a,body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-RW':'1'},body:JSON.stringify(body)});
  let j={};try{j=await r.json()}catch(e){}
- if(!r.ok||!j.ok)throw new Error(j.error||'neterr');return j}
-const errT=m=>D[m]?tx(m):tx('neterr');
+ if(!r.ok||!j.ok)throw new Error(j.error||('http'+r.status));return j}
+const errT=m=>D[m]?tx(m):tx('neterr')+(m&&/^[a-z_0-9]{2,20}$/.test(m)?` (${m})`:'');
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,4500)}
 async function load(){try{const j=await api('state');for(const k in S)if(j[k]!==undefined&&j[k]!==null)S[k]=j[k];if(Array.isArray(S.set))S.set={};ME=j.me}catch(e){console.warn(e)}renderAll()}
 async function act(fn){try{await fn();await load()}catch(e){toast(errT(e.message))}}

@@ -10,6 +10,7 @@ header('X-Content-Type-Options: nosniff');
 
 function out($d, int $code = 200) { http_response_code($code); echo json_encode($d, JSON_UNESCAPED_UNICODE); exit; }
 function fail(string $m, int $code = 400) { out(['ok' => false, 'error' => $m], $code); }
+set_exception_handler(function (Throwable $e) { error_log('rightway: ' . $e->getMessage() . ' @' . $e->getLine()); out(['ok' => false, 'error' => 'srv_' . substr(preg_replace('/[^a-z]/', '', strtolower(get_class($e))), 0, 12)], 500); });
 if (!is_file($CFG_FILE)) fail('not_installed', 503);
 $CFG = require $CFG_FILE;
 
@@ -40,7 +41,11 @@ function sendMail(string $to, string $subj, string $body): bool {
   if (!empty($CFG['mail_log'])) { file_put_contents($CFG['mail_log'], "To: $to\nSubject: $subj\n$body\n----\n", FILE_APPEND); return true; }
   $from = $CFG['mail_from'] ?? 'no-reply@rightwayclub.com';
   $h = "From: RIGHTWAY CLUB <$from>\r\nReply-To: $from\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64";
-  return @mail($to, '=?UTF-8?B?' . base64_encode($subj) . '?=', chunk_split(base64_encode($body)), $h, '-f' . $from);
+  if (!function_exists('mail')) { error_log('rightway: mail() is disabled'); return false; }
+  try { $ok = @mail($to, '=?UTF-8?B?' . base64_encode($subj) . '?=', chunk_split(base64_encode($body)), $h, '-f' . $from);
+    if (!$ok) $ok = @mail($to, '=?UTF-8?B?' . base64_encode($subj) . '?=', chunk_split(base64_encode($body)), $h);
+    if (!$ok) error_log('rightway: mail() returned false'); return $ok; }
+  catch (Throwable $e) { error_log('rightway: mail failed: ' . $e->getMessage()); return false; }
 }
 
 // ---- session ----
