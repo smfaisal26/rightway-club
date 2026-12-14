@@ -197,6 +197,7 @@ tr:last-child td{border-bottom:0}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--dm);color:#fff;padding:12px 20px;border-radius:999px;box-shadow:var(--sh);z-index:20;max-width:90vw}
 .e{color:#c0213b;margin:0;min-height:1em}
 .login{max-width:440px}
+.rwb{font-weight:800}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -422,7 +423,12 @@ async function load(){try{const j=await api('state');for(const k in S)if(j[k]!==
 async function act(fn){try{await fn();await load()}catch(e){toast(errT(e.message))}}
 const put=(coll,data,id)=>api('put',{coll,data,id});
 const delD=(coll,id)=>api('del',{coll,id});
-function renderAll(){renderSite();route()}
+function boldName(root){
+ if(!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:n=>/RIGHTWAY CLUB/.test(n.nodeValue)&&!n.parentElement.closest('b,strong,script,style,textarea,option,.rwb')?1:2});
+ const list=[];while(w.nextNode())list.push(w.currentNode);
+ for(const n of list){const f=document.createDocumentFragment();n.nodeValue.split(/(RIGHTWAY CLUB)/).forEach(t=>{if(t==='RIGHTWAY CLUB'){const b=document.createElement('b');b.className='rwb';b.textContent=t;f.append(b)}else if(t)f.append(t)});n.replaceWith(f)}
+}
+function renderAll(){renderSite();boldName($('site'));route()}
 const today=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const cur=today.slice(0,7);
 const fmtD=s=>{const[y,m,d]=s.split('-');return bnD(+d)+' '+MON[L][+m-1]+' '+bnD(y)};
