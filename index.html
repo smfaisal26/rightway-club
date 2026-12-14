@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RIGHTWAY CLUB</title>
+<meta name="claude:search" content="A bilingual Bangla and English website for a business club, with an illustrated home banner, about and committee, membership plans with a join form, events, a member business directory, a gallery and contact details. It also includes demo member and admin panels for profiles, RSVPs, fees, applications and events. Maroon, gold and white with the club's road-arrow logo, like a networking club or chamber of commerce site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;700;800&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1214);--ink:light-dark(#111111,#f1f1ee);--mut:light-dark(#4a4a47,#b9b9b3);--con:light-dark(#f5efe6,#2a1a1d);--line:light-dark(#111,#f1f1ee);--y:#6e1428;--y2:#e2c26a;--gd:#c9a13b;--dm:#3e0a16}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Hind Siliguri","Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Hanken Grotesk","Hind Siliguri",sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(36px,6vw,56px);font-weight:800}
+h2{font-size:clamp(28px,4vw,44px);font-weight:700}
+h3{font-size:19px;font-weight:700}
+p{margin:0}a{color:inherit}svg{max-width:100%;display:block}
+.band{padding-block:clamp(40px,6vw,84px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;font:800 19px "Hanken Grotesk",sans-serif;text-decoration:none;margin-right:auto}
+.logo img{height:46px;width:auto;background:#fff;padding:3px 8px;display:block}
+footer .logo img{height:60px}
+.logo i{width:30px;height:30px;background:var(--y);color:#fff;border:2px solid #111;display:grid;place-items:center;font-style:normal}
+.links{display:flex;gap:16px;flex-wrap:wrap}
+.links a{text-decoration:none;font-weight:500;padding:6px 0}
+.links a:hover{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:var(--gd)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;background:var(--y);color:#fff;border:2px solid var(--y);font:700 16px "Hind Siliguri",sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--gd);color:#1c1414;border-color:var(--gd)}
+.btn.o{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.o:hover{background:var(--ink);color:var(--bg)}
+.btn.s{min-height:36px;padding:0 12px;font-size:15px}
+:focus-visible{outline:3px solid var(--gd);outline-offset:3px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero .l{font-size:clamp(17px,1.6vw,20px);color:var(--mut);margin:20px 0 28px;max-width:34em}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.art{border:2px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--line);margin-top:clamp(32px,5vw,56px)}
+.stats div{padding:16px 16px 0 0}
+.stats b{display:block;font:800 clamp(30px,4vw,44px) "Hanken Grotesk",sans-serif}
+.stats span{color:var(--mut);font-size:15px}
+.con{background:var(--con)}
+.two{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px)}
+.vals{border-top:2px solid var(--line)}
+.vals div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.vals b{font:800 20px "Hanken Grotesk",sans-serif;background:var(--y);color:#fff;height:44px;display:grid;place-items:center}
+.mut,.vals p,.ben p,.head p{color:var(--mut)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.head p{max-width:32em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
+.grid>div{background:var(--bg);padding:22px}
+.ben svg{width:40px;height:40px;margin-bottom:12px}
+.ben p{margin-top:6px}
+.com{margin-top:36px}
+.com h3{margin-bottom:14px}
+.cm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}
+.cm div{display:flex;gap:12px;align-items:center;border:2px solid var(--line);padding:12px;background:var(--bg)}
+.av{flex:none;width:46px;height:46px;border-radius:50%;background:var(--y);color:#fff;display:grid;place-items:center;font:800 18px "Hanken Grotesk",sans-serif}
+.cm small{display:block;color:var(--mut);font-size:14px}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:36px}
+.plan{border:2px solid var(--line);padding:22px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.plan.hi{background:var(--y);color:#fff;border-color:var(--y)}
+.plan .pr{font:800 32px "Hanken Grotesk","Hind Siliguri",sans-serif}
+.plan ul{margin:0;padding-left:20px}
+.plan .btn{margin-top:auto}
+.plan.hi .btn{background:var(--gd);color:#1c1414;border-color:var(--gd)}.plan.hi .btn:hover{background:#fff;border-color:#fff}
+.dark{background:var(--dm);color:#f1f1ee}
+.dark .head p,.dark .ev p,.dark .note{color:#b9b9b3}
+.dark .card{background:#4d1220;border-color:#6e2a3a;color:#f1f1ee}.dark .card small{color:#b9b9b3}
+.bars div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 7em;gap:10px;align-items:center;margin:6px 0;font-size:15px}.bars i{display:block;height:14px}.bars .in{background:var(--gd)}.bars .ex{background:var(--y)}
+.vid{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center;border:2px solid var(--line);padding:10px}.vid svg{width:120px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:500}.chk input{width:20px;min-height:20px}
+@media(max-width:520px){.vid{grid-template-columns:72px minmax(0,1fr)}.vid svg{width:72px}.bars div{grid-template-columns:4.5em minmax(0,1fr) 6em}}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{min-height:40px;padding:0 16px;border:2px solid currentColor;background:transparent;color:inherit;font:600 15px "Hind Siliguri",sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--gd);color:#1c1414;border-color:var(--gd)}
+.ev{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;padding:18px 0;border-top:1px solid #6e2a3a}
+.dt{width:80px;text-align:center;border:2px solid var(--gd);padding:8px 4px}
+.dt b{display:block;font:800 28px/1 "Hanken Grotesk",sans-serif;color:var(--y2)}
+.dt span{font-size:14px}
+.tag{font-size:14px;border:1px solid currentColor;padding:3px 10px;white-space:nowrap}
+.note{font-size:14px;color:var(--mut);margin-top:14px}
+.dir{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+.card{border:2px solid var(--line);padding:18px;display:grid;gap:8px;align-content:start;background:var(--bg)}
+.card .top{display:flex;gap:12px;align-items:center}
+.card small{color:var(--mut);font-size:14px}
+.filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.filters input,.filters select{width:auto;flex:1 1 200px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}
+.gal figure{margin:0;border:2px solid var(--line);background:var(--bg)}
+.gal figcaption{padding:8px 12px;font-size:15px}
+form.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:grid;gap:5px;font-weight:600;font-size:15px}
+input,select,textarea{font:16px "Hind Siliguri",sans-serif;padding:10px 12px;min-height:44px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:0;width:100%}
+textarea{min-height:96px;resize:vertical}
+.full{grid-column:1/-1}
+.okmsg{border:2px solid var(--y);background:var(--y);color:#fff;padding:14px;font-weight:600}
+.ct{display:grid;gap:16px;align-content:start}
+.ct div{border-top:2px solid var(--line);padding-top:8px}
+.ct span{display:block;font-size:14px;color:var(--mut)}
+.map{border:2px solid var(--line);margin-top:8px}
+footer{background:var(--dm);color:#cfcfca}
+footer .wrap{display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap;align-items:center}
+footer .logo{color:#fff}
+.demo{background:var(--y);color:#fff;padding:10px max(5vw,16px);font-size:15px;font-weight:500}
+.panel{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:70vh}
+.side{background:var(--dm);color:#f1f1ee;padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+.side button{text-align:left;min-height:44px;padding:0 14px;background:transparent;color:inherit;border:0;font:500 16px "Hind Siliguri",sans-serif;cursor:pointer}
+.side button[aria-current=true]{background:var(--gd);color:#1c1414;font-weight:700}
+.side .who{padding:6px 14px 16px;border-bottom:1px solid #6e2a3a;margin-bottom:8px;font-size:15px;color:#b9b9b3}
+.main{padding:clamp(18px,3vw,36px);display:grid;gap:22px;align-content:start}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
+.kpi div{background:var(--bg);padding:16px}
+.kpi b{display:block;font:800 34px "Hanken Grotesk",sans-serif}
+.kpi span{color:var(--mut);font-size:14px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:700;border-bottom-width:2px}
+.st{font-size:13px;padding:2px 8px;border:1px solid currentColor;white-space:nowrap}
+.st.g{background:var(--y);color:#fff;border-color:var(--y)}
+.box{border:2px solid var(--line);padding:18px;display:grid;gap:12px}
+.mcard{background:var(--dm);color:#f1f1ee;padding:22px;display:grid;gap:6px;max-width:420px;border-left:10px solid var(--gd)}
+.mcard b{font:800 22px "Hanken Grotesk",sans-serif}
+.login{max-width:440px;margin:0 auto;display:grid;gap:14px}
+[hidden]{display:none!important}
+@media(max-width:860px){.hero,.two{grid-template-columns:minmax(0,1fr)}form.f{grid-template-columns:minmax(0,1fr)}.links{display:none}.panel{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;flex-wrap:wrap}.side .who{width:100%}}
+@media(max-width:600px){.ev{grid-template-columns:auto minmax(0,1fr)}.ev .tag{grid-column:2;justify-self:start}.stats span{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* modern skin */
+.logo img{border-radius:10px}
+:root{--sf:light-dark(#ffffff,#241a1c);--hair:light-dark(rgba(62,10,22,.12),rgba(255,255,255,.12));--sh:0 1px 2px light-dark(rgba(62,10,22,.06),rgba(0,0,0,.3)),0 10px 30px light-dark(rgba(62,10,22,.08),rgba(0,0,0,.35));--r:18px}
+body{background:light-dark(#fbf8f6,#1a1214)}
+nav{background:light-dark(rgba(255,255,255,.88),rgba(26,18,20,.88));backdrop-filter:blur(12px);border-bottom:1px solid var(--hair)}
+.btn{border-radius:999px;padding:0 22px;border-width:1.5px;transition:background .2s,color .2s,transform .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.o{border-color:var(--hair);background:var(--sf)}
+.btn.s{padding:0 14px}
+.art{border:0;border-radius:28px;box-shadow:var(--sh)}
+.stats{border-top:0;gap:14px}
+.stats div{background:var(--sf);border-radius:var(--r);box-shadow:var(--sh);padding:18px 20px}
+.stats b{color:var(--y)}
+:root[data-theme=dark] .stats b{color:var(--y2)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .stats b{color:var(--y2)}}
+.vals{border-top:0;display:grid;gap:12px}
+.vals div{border-bottom:0;background:var(--sf);border-radius:var(--r);box-shadow:var(--sh);padding:16px;align-items:center}
+.vals b{border-radius:12px}
+.grid{gap:18px;background:none;border:0}
+.grid>div{border-radius:var(--r);background:var(--sf);box-shadow:var(--sh);padding:26px;transition:transform .25s}
+.grid>div:hover,.card:hover,.plan:hover{transform:translateY(-4px)}
+.ben svg{width:48px;height:48px}
+.cm div{border:0;border-radius:var(--r);box-shadow:var(--sh);background:var(--sf);padding:14px}
+.av{background:linear-gradient(135deg,var(--y),#a3243f);box-shadow:0 0 0 3px light-dark(#fff,#241a1c),0 0 0 5px rgba(201,161,59,.55)}
+.plans{gap:22px}
+.plan{border:0;border-radius:24px;box-shadow:var(--sh);background:var(--sf);padding:28px;transition:transform .25s}
+.plan.hi{background:linear-gradient(150deg,#7d1a31,var(--dm));color:#fff;box-shadow:0 18px 40px rgba(62,10,22,.35)}
+.plan ul{list-style:none;padding:0;display:grid;gap:6px}
+.plan li{padding-left:26px;position:relative}
+.plan li::before{content:"";position:absolute;left:0;top:.45em;width:16px;height:16px;border-radius:50%;background:var(--gd)}
+.plan li::after{content:"";position:absolute;left:5px;top:.62em;width:6px;height:3px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg)}
+.card{border:0;border-radius:var(--r);box-shadow:var(--sh);background:var(--sf);padding:22px;transition:transform .25s}
+.dark{background:linear-gradient(160deg,#4a0f1d,var(--dm) 60%)}
+.dark .card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);box-shadow:none}
+.ev{border-top:1px solid rgba(255,255,255,.1)}
+.dt{border:0;border-radius:16px;background:rgba(201,161,59,.16)}
+.tag{border-radius:999px;border-color:rgba(255,255,255,.3)}
+.tabs button{border-radius:999px;border-width:1.5px}
+.gal{gap:16px}
+.gal figure{border:0;border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);background:var(--sf)}
+.gal figcaption{padding:10px 14px}
+input,select,textarea{border-radius:12px;border:1.5px solid var(--hair);background:var(--sf);transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--y);box-shadow:0 0 0 4px rgba(110,20,40,.15)}
+.okmsg{border:0;border-radius:14px}
+.ct div{border-top:0;background:var(--sf);border-radius:14px;box-shadow:var(--sh);padding:12px 16px}
+.map{border:0;border-radius:24px;box-shadow:var(--sh)}
+.kpi{gap:14px;background:none;border:0}
+.kpi div{border-radius:var(--r);background:var(--sf);box-shadow:var(--sh)}
+.box{border:0;border-radius:var(--r);background:var(--sf);box-shadow:var(--sh);padding:22px}
+.scroll{background:var(--sf);border-radius:var(--r);box-shadow:var(--sh);padding:6px 14px}
+th,td{border-bottom:1px solid var(--hair)}th{border-bottom-width:1px;color:var(--mut);font-weight:600}
+tr:last-child td{border-bottom:0}
+.st{border-radius:999px;padding:3px 10px}
+.mcard{border-left:0;border-radius:22px;background:linear-gradient(135deg,#7d1a31,var(--dm));box-shadow:0 18px 40px rgba(62,10,22,.35);padding:26px}
+.vid{border:0;border-radius:14px;background:light-dark(#faf5f2,#2c2023)}
+.vid svg{border-radius:10px}
+.side button{border-radius:12px}
+.main{background:light-dark(#fbf8f6,#1a1214)}
+.demo{border-radius:0}
+.side{background:linear-gradient(180deg,#4a0f1d,var(--dm))}
+.filters input,.filters select{box-shadow:var(--sh)}
+@media(prefers-reduced-motion:reduce){.btn,.grid>div,.card,.plan{transition:none}.grid>div:hover,.card:hover,.plan:hover,.btn:hover{transform:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav><div class="wrap">
+ <a class="logo" href="#home" aria-label="RIGHTWAY CLUB"><img src="logo.png" alt="RIGHTWAY CLUB"></a>
+ <div class="links" id="links"></div>
+ <button class="btn o s" id="lang">English</button>
+ <a class="btn o s" href="#member" data-t="mlogin">মেম্বার লগইন</a>
+ <a class="btn s" href="#admin" data-t="admin">অ্যাডমিন</a>
+</div></nav>
+
+<div id="site">
+<header id="home" class="band"><div class="wrap">
+ <div class="hero">
+  <div>
+   <h1 data-t="h1">সঠিক পথে ব্যবসা, একসাথে এগিয়ে যাওয়া</h1>
+   <p class="l" data-t="lead">RIGHTWAY CLUB উদ্যোক্তা, ব্যবসায়ী ও পেশাজীবীদের একটি নেটওয়ার্ক। এখানে আমরা অভিজ্ঞতা ভাগ করি, নতুন সম্পর্ক তৈরি করি এবং সৎ ও টেকসই উপায়ে ব্যবসা বাড়াতে একে অপরকে সাহায্য করি।</p>
+   <div class="row"><a class="btn" href="#membership" data-t="apply">সদস্য হতে আবেদন করুন</a><a class="btn o" href="#events" data-t="upev">আসন্ন ইভেন্ট</a></div>
+  </div>
+  <svg class="art" viewBox="0 0 640 460" role="img" aria-label="Road leading to a city skyline with a maroon RIGHT signpost">
+   <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f1e6"/><stop offset="1" stop-color="#f3e3c4"/></linearGradient><linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a47"/><stop offset="1" stop-color="#1a1a19"/></linearGradient></defs>
+   <rect width="640" height="460" fill="url(#sk)"/><circle cx="470" cy="168" r="58" fill="#c9a13b"/>
+   <g fill="#c9c9c4"><rect x="40" y="150" width="46" height="110"/><rect x="92" y="120" width="34" height="140"/><rect x="520" y="140" width="40" height="120"/><rect x="566" y="170" width="50" height="90"/><rect x="250" y="110" width="30" height="150"/></g>
+   <g fill="#8d8d88"><rect x="130" y="170" width="54" height="90"/><rect x="188" y="96" width="40" height="164"/><rect x="232" y="140" width="36" height="120"/><rect x="372" y="120" width="44" height="140"/><rect x="420" y="160" width="58" height="100"/><rect x="480" y="104" width="34" height="156"/></g>
+   <g fill="#3e0a16"><rect x="282" y="60" width="66" height="200"/><rect x="292" y="40" width="46" height="22"/><rect x="312" y="18" width="6" height="24"/></g>
+   <g fill="#e2c26a"><rect x="292" y="80" width="10" height="12"/><rect x="310" y="80" width="10" height="12"/><rect x="328" y="80" width="10" height="12"/><rect x="292" y="110" width="10" height="12"/><rect x="328" y="110" width="10" height="12"/><rect x="310" y="140" width="10" height="12"/><rect x="292" y="170" width="10" height="12"/><rect x="328" y="170" width="10" height="12"/><rect x="310" y="200" width="10" height="12"/></g>
+   <rect y="258" width="640" height="202" fill="#d8d8d4"/><path d="M0 300 Q160 280 300 262 L340 262 Q480 280 640 300 L640 460 L0 460Z" fill="#c4c4bf"/>
+   <path d="M300 260 L340 260 L520 460 L120 460Z" fill="url(#rd)"/>
+   <g fill="#ffffff"><path d="M317 270 L323 270 L324 285 L316 285Z"/><path d="M315 300 L325 300 L327 325 L313 325Z"/><path d="M312 350 L328 350 L331 390 L309 390Z"/><path d="M308 420 L332 420 L335 460 L305 460Z"/></g>
+   <path d="M120 460 L300 260 L304 260 L132 460Z" fill="#f1f1ee"/><path d="M520 460 L340 260 L336 260 L508 460Z" fill="#f1f1ee"/>
+   <rect x="532" y="300" width="10" height="130" fill="#111"/><ellipse cx="560" cy="432" rx="44" ry="7" fill="#111" opacity=".18"/>
+   <path d="M480 300 L580 300 L606 326 L580 352 L480 352Z" fill="#6e1428" stroke="#3e0a16" stroke-width="4"/>
+   <text x="534" y="334" text-anchor="middle" font-family="Hanken Grotesk,sans-serif" font-weight="800" font-size="22" fill="#fff">RIGHT</text>
+   <g transform="translate(70 360)"><circle cx="0" cy="-60" r="12" fill="#111"/><path d="M-14 -44 L14 -44 L12 0 L-12 0Z" fill="#111"/><rect x="-10" y="0" width="8" height="40" fill="#111"/><rect x="2" y="0" width="8" height="40" fill="#111"/><rect x="14" y="-24" width="18" height="14" fill="#6e1428" stroke="#111" stroke-width="2"/></g>
+   <g transform="translate(212 330) scale(.8)"><circle cx="0" cy="-60" r="12" fill="#2e2e2c"/><path d="M-14 -44 L14 -44 L12 0 L-12 0Z" fill="#2e2e2c"/><rect x="-10" y="0" width="8" height="40" fill="#2e2e2c"/><rect x="2" y="0" width="8" height="40" fill="#2e2e2c"/></g>
+  </svg>
+ </div>
+ <div class="stats" id="stats"></div>
+</div></header>
+
+<section id="about" class="band con"><div class="wrap">
+ <div class="two">
+  <div>
+   <h2 data-t="about">আমাদের সম্পর্কে</h2>
+   <p style="margin-top:16px" data-t="ab1">RIGHTWAY CLUB একটি বিজনেস কমিউনিটি, যেখানে নতুন ও অভিজ্ঞ উদ্যোক্তারা একসাথে শেখেন এবং বড় হন। আমাদের বিশ্বাস, সততা আর পারস্পরিক সহযোগিতায় করা ব্যবসাই দীর্ঘদিন টিকে থাকে।</p>
+   <p style="margin-top:12px" data-t="ab2">লক্ষ্য: দেশের উদ্যোক্তাদের একটি বিশ্বস্ত নেটওয়ার্ক গড়া, যেখানে সবাই সঠিক পথে ব্যবসা বাড়াতে পারে।</p>
+  </div>
+  <div class="vals" id="vals"></div>
+ </div>
+ <div class="com"><h3 data-t="comm">পরিচালনা কমিটি</h3><div class="cm" id="comm"></div></div>
+ <p class="note" data-t="nsample">লেখা ও নাম নমুনা; আসল তথ্য দিলে বসানো হবে।</p>
+</div></section>
+
+<section id="membership" class="band"><div class="wrap">
+ <div class="head"><h2 data-t="memb">মেম্বারশিপ</h2><p data-t="membp">ক্লাবে যোগ দিলে আপনি যা পাবেন।</p></div>
+ <div class="grid ben" id="ben"></div>
+ <div class="plans" id="plans"></div>
+ <p class="note" data-t="nfee">প্যাকেজের নাম ও ফি নমুনা।</p>
+ <div class="two" style="margin-top:48px">
+  <div><h2 data-t="apply">সদস্য হতে আবেদন করুন</h2><p class="mut" style="margin-top:12px" data-t="applyp">ফর্মটি পূরণ করুন, অ্যাডমিন অনুমোদন দিলে আপনাকে জানানো হবে।</p></div>
+  <div>
+   <form class="f" id="jf">
+    <label><span data-t="fname">পূর্ণ নাম</span><input id="j-nm" required></label>
+    <label><span data-t="fphone">মোবাইল নম্বর</span><input id="j-ph" type="tel" required></label>
+    <label><span data-t="fbiz">ব্যবসার নাম</span><input id="j-biz" required></label>
+    <label><span data-t="fcat">ব্যবসার ধরন</span><select id="j-cat"></select></label>
+    <label class="full"><span data-t="fplan">প্যাকেজ</span><select id="j-pk"></select></label>
+    <label class="full"><span data-t="fmsg">আপনার সম্পর্কে কিছু লিখুন</span><textarea id="j-msg"></textarea></label>
+    <div class="full"><button class="btn" type="submit" data-t="submit">আবেদন জমা দিন</button></div>
+   </form>
+   <p class="okmsg" id="jok" hidden data-t="jok">ধন্যবাদ! আবেদনটি অ্যাডমিন প্যানেলে জমা হয়েছে (ডেমো: শুধু এই ব্রাউজারে)।</p>
+  </div>
+ </div>
+</div></section>
+
+<section id="events" class="band dark"><div class="wrap">
+ <div class="head"><h2 data-t="events">ইভেন্ট</h2><p data-t="evp">সদস্য ও অতিথিদের জন্য নিয়মিত মিটআপ ও সেমিনার।</p></div>
+ <div class="tabs" id="evtabs"><button data-k="up" aria-pressed="true" data-t="up">আসন্ন</button><button data-k="past" aria-pressed="false" data-t="past">আগের</button></div>
+ <div id="evs"></div>
+ <p class="note" data-t="nev">ইভেন্টগুলো নমুনা।</p>
+</div></section>
+
+<section id="directory" class="band"><div class="wrap">
+ <div class="head"><h2 data-t="dir">মেম্বার ডিরেক্টরি</h2><p data-t="dirp">আমাদের সদস্যদের ব্যবসা খুঁজুন ও সরাসরি যোগাযোগ করুন।</p></div>
+ <div class="filters"><input id="dq" placeholder="নাম বা ব্যবসা খুঁজুন" aria-label="Search"><select id="dc" aria-label="Category"></select></div>
+ <div class="dir" id="dirl"></div>
+ <p class="note" data-t="ndir">সদস্যদের তালিকা নমুনা।</p>
+</div></section>
+
+<section id="posts" class="band dark"><div class="wrap">
+ <div class="head"><h2 data-t="bposts">বিজনেস পোস্ট</h2><p data-t="bpostp">সদস্যদের অফার, নতুন পণ্য ও সহযোগিতার প্রস্তাব। অ্যাডমিন অনুমোদনের পর এখানে দেখা যায়।</p></div>
+ <div class="dir" id="postl"></div>
+</div></section>
+
+<section id="gallery" class="band con"><div class="wrap">
+ <div class="head"><h2 data-t="gal">গ্যালারি</h2><p data-t="galp">আমাদের আয়োজনের কিছু মুহূর্ত। ছবি ও ভিডিও অ্যাডমিন প্যানেল থেকে যোগ হবে।</p></div>
+ <div class="gal" id="gal"></div>
+</div></section>
+
+<section id="contact" class="band"><div class="wrap two">
+ <div class="ct">
+  <h2 data-t="contact">যোগাযোগ</h2>
+  <div id="ctl" class="ct" style="gap:16px"></div>
+  <p class="note" data-t="nct">যোগাযোগের তথ্য নমুনা।</p>
+ </div>
+ <div>
+  <svg class="map" viewBox="0 0 600 340" role="img" aria-label="Map placeholder">
+   <rect width="600" height="340" fill="#d8d8d4"/>
+   <path d="M0 220 Q150 180 300 210 T600 190" stroke="#9fb8c4" stroke-width="26" fill="none"/>
+   <g stroke="#fff" stroke-width="12"><path d="M0 90 L600 120"/><path d="M180 0 L220 340"/><path d="M420 0 L380 340"/></g>
+   <g stroke="#fff" stroke-width="5"><path d="M0 300 L600 280"/><path d="M60 0 L90 340"/><path d="M520 0 L540 340"/><path d="M220 160 L420 150"/></g>
+   <path d="M300 60 a30 30 0 0 1 30 30 c0 26 -30 56 -30 56 s-30 -30 -30 -56 a30 30 0 0 1 30 -30z" fill="#6e1428" stroke="#3e0a16" stroke-width="4"/><circle cx="300" cy="90" r="10" fill="#c9a13b"/>
+   <rect x="232" y="160" width="136" height="34" fill="#3e0a16"/><text x="300" y="183" text-anchor="middle" fill="#e2c26a" font-family="Hanken Grotesk,sans-serif" font-weight="800" font-size="16">RIGHTWAY CLUB</text>
+  </svg>
+  <p class="note" data-t="nmap">লাইভ সাইটে এখানে Google Map বসবে।</p>
+ </div>
+</div></section>
+<footer class="band"><div class="wrap"><a class="logo" href="#home" aria-label="RIGHTWAY CLUB"><img src="logo.png" alt="RIGHTWAY CLUB"></a><span>© ২০২৬ RIGHTWAY CLUB</span></div></footer>
+</div>
+
+<div id="member" hidden>
+ <div class="demo" data-t="demo">ডেমো প্যানেল: সব ডেটা শুধু এই ব্রাউজারে থাকে। লাইভ সাইটে আসল লগইন (মোবাইল OTP) ও ডেটাবেস যুক্ত হবে।</div>
+ <div id="mlogin" class="band"><div class="login">
+  <h2 data-t="mlogin">মেম্বার লগইন</h2>
+  <label><span data-t="pickm">ডেমোর জন্য একজন সদস্য বেছে নিন</span><select id="mpick"></select></label>
+  <button class="btn" id="mgo" data-t="login">লগইন</button>
+ </div></div>
+ <div id="mpanel" class="panel" hidden><aside class="side" id="mside"></aside><div class="main" id="mmain"></div></div>
+</div>
+
+<div id="admin" hidden>
+ <div class="demo" data-t="demo">ডেমো প্যানেল: সব ডেটা শুধু এই ব্রাউজারে থাকে। লাইভ সাইটে আসল লগইন (মোবাইল OTP) ও ডেটাবেস যুক্ত হবে।</div>
+ <div class="panel"><aside class="side" id="aside"></aside><div class="main" id="amain"></div></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let L='bn';
+const D={mlogin:['মেম্বার লগইন','Member login'],admin:['অ্যাডমিন','Admin'],h1:['সঠিক পথে ব্যবসা, একসাথে এগিয়ে যাওয়া','Doing business the right way, together'],
+lead:['RIGHTWAY CLUB উদ্যোক্তা, ব্যবসায়ী ও পেশাজীবীদের একটি নেটওয়ার্ক। এখানে আমরা অভিজ্ঞতা ভাগ করি, নতুন সম্পর্ক তৈরি করি এবং সৎ ও টেকসই উপায়ে ব্যবসা বাড়াতে একে অপরকে সাহায্য করি।','RIGHTWAY CLUB is a network of entrepreneurs, business owners and professionals. We share experience, build new relationships and help each other grow honest, sustainable businesses.'],
+apply:['সদস্য হতে আবেদন করুন','Apply for membership'],upev:['আসন্ন ইভেন্ট','Upcoming events'],about:['আমাদের সম্পর্কে','About us'],
+ab1:['RIGHTWAY CLUB একটি বিজনেস কমিউনিটি, যেখানে নতুন ও অভিজ্ঞ উদ্যোক্তারা একসাথে শেখেন এবং বড় হন। আমাদের বিশ্বাস, সততা আর পারস্পরিক সহযোগিতায় করা ব্যবসাই দীর্ঘদিন টিকে থাকে।','RIGHTWAY CLUB is a business community where new and experienced entrepreneurs learn and grow together. We believe businesses built on honesty and cooperation last.'],
+ab2:['লক্ষ্য: দেশের উদ্যোক্তাদের একটি বিশ্বস্ত নেটওয়ার্ক গড়া, যেখানে সবাই সঠিক পথে ব্যবসা বাড়াতে পারে।','Our goal: a trusted network where every entrepreneur can grow the right way.'],
+comm:['পরিচালনা কমিটি','Executive committee'],nsample:['লেখা ও নাম নমুনা; আসল তথ্য দিলে বসানো হবে।','Text and names are samples, to be replaced with real details.'],
+memb:['মেম্বারশিপ','Membership'],membp:['ক্লাবে যোগ দিলে আপনি যা পাবেন।','What you get as a member.'],nfee:['প্যাকেজ ও ফি অ্যাডমিন প্যানেল থেকে ঠিক করা হয়।','Plans and fees are set from the admin panel.'],
+applyp:['ফর্মটি পূরণ করুন, অ্যাডমিন অনুমোদন দিলে আপনাকে জানানো হবে।','Fill in the form; we will contact you once an admin approves it.'],
+fname:['পূর্ণ নাম','Full name'],fphone:['মোবাইল নম্বর','Mobile number'],fbiz:['ব্যবসার নাম','Business name'],fcat:['ব্যবসার ধরন','Business type'],fplan:['প্যাকেজ','Plan'],fmsg:['আপনার সম্পর্কে কিছু লিখুন','Tell us about yourself'],submit:['আবেদন জমা দিন','Submit application'],
+jok:['ধন্যবাদ! আবেদনটি অ্যাডমিন প্যানেলে জমা হয়েছে (ডেমো: শুধু এই ব্রাউজারে)।','Thank you! Your application reached the admin panel (demo: this browser only).'],
+events:['ইভেন্ট','Events'],evp:['সদস্য ও অতিথিদের জন্য নিয়মিত মিটআপ ও সেমিনার।','Regular meetups and seminars for members and guests.'],up:['আসন্ন','Upcoming'],past:['আগের','Past'],nev:['ইভেন্টগুলো নমুনা।','Events are samples.'],
+dir:['মেম্বার ডিরেক্টরি','Member directory'],dirp:['আমাদের সদস্যদের ব্যবসা খুঁজুন ও সরাসরি যোগাযোগ করুন।','Find member businesses and contact them directly.'],ndir:['সদস্যদের তালিকা নমুনা।','Member listings are samples.'],
+gal:['গ্যালারি','Gallery'],galp:['আমাদের আয়োজনের কিছু মুহূর্ত। ছবি ও ভিডিও অ্যাডমিন প্যানেল থেকে যোগ হবে।','Moments from our events. Photos and videos are added from the admin panel.'],
+contact:['যোগাযোগ','Contact'],phone:['ফোন','Phone'],fb:['ফেসবুক','Facebook'],addr:['ঠিকানা','Address'],addrv:['ঢাকা, বাংলাদেশ','Dhaka, Bangladesh'],nct:['যোগাযোগের তথ্য নমুনা।','Contact details are samples.'],nmap:['লাইভ সাইটে এখানে Google Map বসবে।','The live site will show a Google Map here.'],
+demo:['ডেমো প্যানেল: সব ডেটা শুধু এই ব্রাউজারে থাকে। লাইভ সাইটে আসল লগইন (মোবাইল OTP) ও ডেটাবেস যুক্ত হবে।','Demo panel: data stays in this browser only. The live site will add real login (mobile OTP) and a database.'],
+pickm:['ডেমোর জন্য একজন সদস্য বেছে নিন','Pick a member for the demo'],login:['লগইন','Log in'],
+choose:['বেছে নিন','Choose'],search:['নাম বা ব্যবসা খুঁজুন','Search name or business'],all:['সব ধরন','All types'],
+smem:['সক্রিয় সদস্য','Active members'],sev:['এ বছরের ইভেন্ট','Events this year'],scat:['ব্যবসার ধরন','Business types'],
+nav:[['about','আমাদের সম্পর্কে','About'],['membership','মেম্বারশিপ','Membership'],['events','ইভেন্ট','Events'],['directory','ডিরেক্টরি','Directory'],['gallery','গ্যালারি','Gallery'],['contact','যোগাযোগ','Contact']],
+// panels
+dash:['ড্যাশবোর্ড','Dashboard'],apps:['আবেদন','Applications'],mems:['সদস্য','Members'],evm:['ইভেন্ট','Events'],pays:['ফি ও পেমেন্ট','Fees & payments'],galm:['গ্যালারি','Gallery'],
+logout:['লগআউট','Log out'],site:['ওয়েবসাইটে ফিরুন','Back to website'],profile:['প্রোফাইল','Profile'],myev:['আমার ইভেন্ট','My events'],myfee:['আমার ফি','My fees'],
+pending:['অপেক্ষমাণ','Pending'],approve:['অনুমোদন','Approve'],reject:['বাতিল','Reject'],paid:['পরিশোধিত','Paid'],due:['বকেয়া','Due'],markpaid:['পরিশোধ হিসেবে চিহ্নিত','Mark paid'],
+name:['নাম','Name'],biz:['ব্যবসা','Business'],type:['ধরন','Type'],plan:['প্যাকেজ','Plan'],status:['অবস্থা','Status'],act:['কাজ','Action'],month:['মাস','Month'],amount:['পরিমাণ','Amount'],date:['তারিখ','Date'],title:['শিরোনাম','Title'],
+noapps:['কোনো নতুন আবেদন নেই। ওয়েবসাইটের ফর্ম থেকে একটি আবেদন জমা দিয়ে দেখুন।','No new applications. Try submitting one from the website form.'],
+addev:['নতুন ইভেন্ট যোগ করুন','Add an event'],add:['যোগ করুন','Add'],del:['মুছুন','Delete'],save:['সেভ করুন','Save'],saved:['সেভ হয়েছে।','Saved.'],
+rsvp:['যাব','Going'],unrsvp:['যাচ্ছি ✓','Going ✓'],going:['জন যাচ্ছেন','going'],desc:['বিবরণ','Description'],show:['ডিরেক্টরিতে দেখাবে','Show in directory'],
+card:['মেম্বারশিপ কার্ড','Membership card'],valid:['মেয়াদ','Valid till'],welcome:['স্বাগতম','Welcome'],totaldue:['মোট বকেয়া','Total due'],collected:['এ মাসে আদায়','Collected this month'],
+gadd:['ছবি যোগ করুন','Add photo'],gnote:['লাইভ সাইটে এখানে ছবি/ভিডিও আপলোড হবে; ডেমোতে শুধু ক্যাপশন যোগ হয়।','On the live site you upload photos/videos here; the demo adds a caption only.'],caption:['ক্যাপশন','Caption'],reset:['ডেমো ডেটা রিসেট','Reset demo data']};
+const tx=k=>{const v=D[k];return v?(L==='bn'?v[0]:v[1]):k};
+const T=o=>o&&typeof o==='object'&&!Array.isArray(o)?o[L]:o;
+const bnD=s=>L==='bn'?String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]):String(s);
+const MON={bn:['জানু','ফেব্রু','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টে','অক্টো','নভে','ডিসে'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
+const CATS=[{bn:'পোশাক ও ফ্যাশন',en:'Clothing & fashion'},{bn:'খাদ্য ও রেস্টুরেন্ট',en:'Food & restaurant'},{bn:'আইটি ও ডিজিটাল',en:'IT & digital'},{bn:'ট্রেডিং ও ইমপোর্ট',en:'Trading & import'},{bn:'স্বাস্থ্য ও বিউটি',en:'Health & beauty'},{bn:'অন্যান্য',en:'Other'}];
+const PLANS=[{n:{bn:'সাধারণ সদস্য',en:'General'},fee:500,f:[{bn:'মাসিক মিটআপে অংশগ্রহণ',en:'Monthly meetups'},{bn:'সদস্য গ্রুপে যুক্ত হওয়া',en:'Members group'},{bn:'ডিরেক্টরিতে ব্যবসার তালিকা',en:'Directory listing'}]},
+{n:{bn:'প্রিমিয়াম সদস্য',en:'Premium'},fee:1500,hi:1,f:[{bn:'সাধারণ সদস্যের সব সুবিধা',en:'Everything in General'},{bn:'সব ওয়ার্কশপ ফ্রি',en:'All workshops free'},{bn:'মেন্টরশিপ সেশন',en:'Mentorship sessions'},{bn:'ক্লাব পেজে ব্যবসার প্রচার',en:'Promotion on club page'}]},
+{n:{bn:'কর্পোরেট সদস্য',en:'Corporate'},fee:5000,f:[{bn:'টিমের ৫ জন পর্যন্ত সদস্য',en:'Up to 5 team members'},{bn:'ইভেন্টে স্পন্সর সুযোগ',en:'Event sponsorship'},{bn:'বিশেষ বিজনেস ম্যাচিং',en:'Business matching'}]}];
+const VALS=[[{bn:'সততা',en:'Integrity'},{bn:'প্রতিটি লেনদেন ও সম্পর্কে স্বচ্ছতা।',en:'Transparency in every deal and relationship.'}],[{bn:'সহযোগিতা',en:'Cooperation'},{bn:'প্রতিযোগিতার চেয়ে একে অপরকে এগিয়ে নেওয়া।',en:'Lifting each other up over competing.'}],[{bn:'শেখা',en:'Learning'},{bn:'অভিজ্ঞদের কাছ থেকে বাস্তব জ্ঞান, নিয়মিত।',en:'Practical knowledge from experienced people.'}],[{bn:'বৃদ্ধি',en:'Growth'},{bn:'টেকসই উপায়ে ব্যবসা ও নেটওয়ার্ক বাড়ানো।',en:'Growing business and network sustainably.'}]];
+const COMM=[[{bn:'সভাপতি',en:'President'},'স'],[{bn:'সহ-সভাপতি',en:'Vice president'},'স'],[{bn:'সাধারণ সম্পাদক',en:'General secretary'},'সা'],[{bn:'কোষাধ্যক্ষ',en:'Treasurer'},'কো'],[{bn:'সাংগঠনিক সম্পাদক',en:'Organising secretary'},'সং']];
+const BEN=[['M10 26a5 5 0 1 1 0-.1M30 26a5 5 0 1 1 0-.1M20 14a5 5 0 1 1 0-.1M14 23l3-5M26 23l-3-5',{bn:'নেটওয়ার্কিং',en:'Networking'},{bn:'উদ্যোক্তা, সাপ্লায়ার ও ক্লায়েন্টদের সাথে সরাসরি পরিচয়।',en:'Meet entrepreneurs, suppliers and clients.'}],
+['M10 28V18l10-6 10 6v10M16 28v-6h8v6',{bn:'মাসিক মিটআপ',en:'Monthly meetups'},{bn:'প্রতি মাসে আলোচনা ও অভিজ্ঞতা বিনিময়।',en:'Discussion and experience sharing every month.'}],
+['M12 12h16v12H12zM16 28h8M20 24v4',{bn:'ওয়ার্কশপ ও ট্রেনিং',en:'Workshops & training'},{bn:'মার্কেটিং, ফাইন্যান্স, সেলস ও ডিজিটাল বিজনেস।',en:'Marketing, finance, sales and digital business.'}],
+['M14 16a4 4 0 1 1 0-.1M10 28c0-4 2-7 4-7s4 3 4 7M24 14h8M24 19h8M24 24h6',{bn:'মেন্টরশিপ',en:'Mentorship'},{bn:'অভিজ্ঞ ব্যবসায়ীদের কাছ থেকে ব্যক্তিগত পরামর্শ।',en:'One-to-one advice from experienced owners.'}],
+['M10 20l6 6 14-14',{bn:'বিজনেস প্রমোশন',en:'Business promotion'},{bn:'ক্লাবের পেজ ও ইভেন্টে আপনার ব্যবসার প্রচার।',en:'Promote your business on our page and events.'}],
+['M12 14h16v14H12zM12 18h16M17 11v6M23 11v6',{bn:'সদস্যদের বিশেষ ছাড়',en:'Member discounts'},{bn:'একে অপরের ব্যবসায় বিশেষ অফার।',en:'Special offers between member businesses.'}]];
+const ic=d=>`<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="0" y="0" width="40" height="40" rx="11" fill="#6e1428"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+Object.assign(D,{bposts:['বিজনেস পোস্ট','Business posts'],bpostp:['সদস্যদের অফার, নতুন পণ্য ও সহযোগিতার প্রস্তাব। অ্যাডমিন অনুমোদনের পর এখানে দেখা যায়।','Offers, new products and partnership ideas from members, shown after admin approval.'],
+mship:['মেম্বারশিপ প্যাকেজ','Membership plans'],posts:['বিজনেস পোস্ট','Business posts'],learn:['Learning','Learning'],notif:['নোটিফিকেশন','Notifications'],reports:['রিপোর্ট','Reports'],staff:['স্টাফ ও রোল','Staff & roles'],settings:['সেটিংস','Settings'],
+income:['আয়','Income'],expense:['ব্যয়','Expense'],net:['নিট','Net'],fee:['ফি','Fee'],months:['মেয়াদ (মাস)','Validity (months)'],expires:['মেয়াদ শেষ','Expires'],active:['সক্রিয়','Active'],expired:['মেয়াদোত্তীর্ণ','Expired'],
+verify:['যাচাই করুন','Verify'],submitted:['যাচাই বাকি','Awaiting check'],method:['মাধ্যম','Method'],trx:['ট্রানজ্যাকশন আইডি','Transaction ID'],paynow:['পেমেন্ট জমা দিন','Submit payment'],
+newpost:['নতুন পোস্ট','New post'],body:['লেখা','Text'],sendrev:['অনুমোদনের জন্য পাঠান','Send for approval'],approved:['অনুমোদিত','Approved'],rejected:['বাতিল','Rejected'],
+topic:['টপিক','Topic'],vtitle:['ভিডিওর নাম','Video title'],vlink:['YouTube লিংক','YouTube link'],addv:['ভিডিও যোগ করুন','Add video'],watch:['দেখুন','Watch'],videos:['টি ভিডিও','videos'],
+channel:['চ্যানেল','Channel'],to:['প্রাপক','Recipients'],allm:['সব সদস্য','All members'],duem:['বকেয়া সদস্য','Members with dues'],msg:['বার্তা','Message'],send:['পাঠান','Send'],sentlog:['পাঠানোর ইতিহাস','Sent history'],
+notifnote:['ডেমো: বার্তা আসলে পাঠানো হয় না। লাইভ সাইটে SMS গেটওয়ে, ইমেইল ও পুশ সার্ভিস যুক্ত হবে।','Demo: nothing is actually sent. The live site connects an SMS gateway, email and push service.'],queued:['ডেমো লগে যোগ হয়েছে (পাঠানো হয়নি)','Logged in demo (not sent)'],
+addexp:['ব্যয় যোগ করুন','Add expense'],item:['খাত','Item'],role:['রোল','Role'],perms:['অনুমতি','Permissions'],addstaff:['স্টাফ যোগ করুন','Add staff'],
+sitename:['ক্লাবের নাম','Club name'],email:['ইমেইল','Email'],otp:['লগইন: মোবাইল OTP','Login: mobile OTP'],yes:['হ্যাঁ','Yes'],
+nopost:['এখনো কোনো পোস্ট নেই।','No posts yet.'],by:['','by']});
+D.nav.splice(4,0,['posts','বিজনেস পোস্ট','Posts']);
+const MODS=['dash','mems','mship','pays','evm','posts','learn','notif','reports','staff','settings'];
+const SEED=()=>({
+ plans:[{n:{bn:'সাধারণ সদস্য',en:'General'},fee:500,mo:12},{n:{bn:'প্রিমিয়াম সদস্য',en:'Premium'},fee:1500,mo:12},{n:{bn:'কর্পোরেট সদস্য',en:'Corporate'},fee:5000,mo:12}],
+ members:[
+  {id:'m1',nm:'রাকিব হাসান',biz:'হাসান ফ্যাশন হাউস',cat:0,plan:1,ph:'01700-000001',d:'ছেলেদের পাঞ্জাবি ও শার্ট, পাইকারি ও খুচরা।',show:true,since:'2026-02'},
+  {id:'m2',nm:'নুসরাত জাহান',biz:'ঘরোয়া কিচেন',cat:1,plan:0,ph:'01700-000002',d:'হোম-মেড খাবার ও অফিস লাঞ্চ ডেলিভারি।',show:true,since:'2026-03'},
+  {id:'m3',nm:'তানভীর আহমেদ',biz:'ক্লিকস্টার ডিজিটাল',cat:2,plan:1,ph:'01700-000003',d:'ওয়েবসাইট, ফেসবুক মার্কেটিং ও ভিডিও কনটেন্ট।',show:true,since:'2026-01'},
+  {id:'m4',nm:'সাবরিনা ইসলাম',biz:'গ্লো হার্বাল',cat:4,plan:0,ph:'01700-000004',d:'হার্বাল স্কিনকেয়ার ও হেয়ার কেয়ার পণ্য।',show:true,since:'2025-11'},
+  {id:'m5',nm:'মাহমুদুল করিম',biz:'করিম ট্রেডার্স',cat:3,plan:2,ph:'01700-000005',d:'ইলেকট্রনিক্স এক্সেসরিজ আমদানি ও সাপ্লাই।',show:true,since:'2026-04'}],
+ apps:[{id:'a1',nm:'ফারহানা আক্তার',biz:'ফারহানা বুটিক',cat:0,plan:0,ph:'01700-000011',msg:'অনলাইন বুটিক চালাই, নেটওয়ার্কিং চাই।',st:'p'}],
+ events:[
+  {id:'e1',dt:'2027-01-16',t:{bn:'মাসিক বিজনেস মিটআপ',en:'Monthly business meetup'},d:{bn:'সদস্যদের পরিচিতি, অভিজ্ঞতা বিনিময় ও নেটওয়ার্কিং।',en:'Introductions, experience sharing and networking.'},k:{bn:'মিটআপ',en:'Meetup'},go:['m1','m3']},
+  {id:'e2',dt:'2027-02-06',t:{bn:'ডিজিটাল মার্কেটিং ওয়ার্কশপ',en:'Digital marketing workshop'},d:{bn:'ফেসবুক পেজ ও কনটেন্ট দিয়ে কীভাবে বিক্রি বাড়াবেন।',en:'Grow sales with your Facebook page and content.'},k:{bn:'ওয়ার্কশপ',en:'Workshop'},go:['m2']},
+  {id:'e3',dt:'2027-02-20',t:{bn:'নতুন উদ্যোক্তাদের মেন্টরশিপ ডে',en:'Mentorship day for new founders'},d:{bn:'অভিজ্ঞ ব্যবসায়ীদের সাথে ওয়ান-টু-ওয়ান সেশন।',en:'One-to-one sessions with experienced owners.'},k:{bn:'মেন্টরশিপ',en:'Mentorship'},go:[]},
+  {id:'e4',dt:'2026-11-21',t:{bn:'বিজনেস নেটওয়ার্কিং নাইট',en:'Business networking night'},d:{bn:'সদস্য ও অতিথিদের নিয়ে সন্ধ্যার আয়োজন।',en:'An evening with members and guests.'},k:{bn:'মিটআপ',en:'Meetup'},go:['m1','m2','m4']},
+  {id:'e5',dt:'2026-10-10',t:{bn:'ই-কমার্স সেমিনার',en:'E-commerce seminar'},d:{bn:'অনলাইন বিক্রি, ডেলিভারি ও পেমেন্ট নিয়ে আলোচনা।',en:'Online selling, delivery and payments.'},k:{bn:'সেমিনার',en:'Seminar'},go:['m3','m5']}],
+ pays:[['m1','2026-10',1],['m1','2026-11',1],['m1','2026-12',1],['m2','2026-10',1],['m2','2026-11',1],['m2','2026-12',2,'bKash','8KX29TQ1'],['m3','2026-11',1],['m3','2026-12',1],['m4','2026-11',0],['m4','2026-12',0],['m5','2026-10',1],['m5','2026-11',1],['m5','2026-12',2,'Nagad','N7731045']].map(([m,mo,p,me,trx],i)=>({id:'p'+i,m,mo,p,me:me||(p?'bKash':''),trx:trx||''})),
+ exps:[{id:'x1',mo:'2026-10',it:'ভেন্যু ভাড়া',a:6000},{id:'x2',mo:'2026-11',it:'ইভেন্ট নাস্তা',a:4500},{id:'x3',mo:'2026-11',it:'ভেন্যু ভাড়া',a:6000},{id:'x4',mo:'2026-12',it:'ফেসবুক বুস্ট',a:2000}],
+ posts:[{id:'b1',m:'m1',t:'শীতের নতুন কালেকশন, সদস্যদের জন্য ১৫% ছাড়',st:'a',dt:'2026-12-02'},{id:'b2',m:'m3',t:'ছোট ব্যবসার জন্য ফ্রি ফেসবুক পেজ অডিট, এ মাসে ১০ জন',st:'a',dt:'2026-12-05'},{id:'b3',m:'m4',t:'হার্বাল পণ্যের জন্য ডিস্ট্রিবিউটর খুঁজছি',st:'p',dt:'2026-12-10'}],
+ learn:[{id:'l1',t:{bn:'অনলাইন ব্যবসা',en:'Online business'},v:[{t:'ফেসবুক পেজ থেকে প্রথম বিক্রি',u:''},{t:'ডেলিভারি ও ক্যাশ অন ডেলিভারি ম্যানেজ করা',u:''}]},{id:'l2',t:{bn:'AI',en:'AI'},v:[{t:'ব্যবসায় AI দিয়ে কনটেন্ট লেখা',u:''},{t:'AI দিয়ে প্রোডাক্ট ছবি তৈরি',u:''}]},{id:'l3',t:{bn:'হিসাব ও ফাইন্যান্স',en:'Accounts & finance'},v:[{t:'ছোট ব্যবসার সহজ হিসাব রাখা',u:''}]}],
+ notes:[],
+ comm:COMM.map(c=>({r:c[0],nm:''})),
+ staff:[{id:'s1',nm:'সভাপতি',role:'Super admin',p:MODS.slice()},{id:'s2',nm:'কোষাধ্যক্ষ',role:'Accounts',p:['dash','pays','reports']},{id:'s3',nm:'ইভেন্ট টিম',role:'Events',p:['dash','evm','learn','notif']}],
+ set:{name:'RIGHTWAY CLUB',phone:'01X-XXXX-XXXX',wa:'01X-XXXX-XXXX',email:'info@rightwayclub.example',fb:'facebook.com/rightwayclub',addr:'ঢাকা, বাংলাদেশ',otp:true},
+ gal:[{bn:'বিজনেস নেটওয়ার্কিং নাইট',en:'Business networking night'},{bn:'ই-কমার্স সেমিনার',en:'E-commerce seminar'},{bn:'মাসিক মিটআপ',en:'Monthly meetup'},{bn:'নতুন সদস্য বরণ',en:'Welcoming new members'},{bn:'ওয়ার্কশপ সেশন',en:'Workshop session'},{bn:'কমিটি মিটিং',en:'Committee meeting'}]
+});
+let S;try{S=JSON.parse(localStorage.getItem('rw-demo2'))}catch(e){}
+if(!S||!S.plans)S=SEED();
+if(!S.comm)S.comm=SEED().comm;
+const save=()=>{try{localStorage.setItem('rw-demo2',JSON.stringify(S))}catch(e){}};
+const today=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+const cur=today.slice(0,7);
+const fmtD=s=>{const[y,m,d]=s.split('-');return bnD(+d)+' '+MON[L][+m-1]+' '+bnD(y)};
+const fmtM=s=>{const[y,m]=s.split('-');return MON[L][+m-1]+' '+bnD(y)};
+const addM=(s,n)=>{let[y,m]=s.split('-').map(Number);m+=n;y+=Math.floor((m-1)/12);m=(m-1)%12+1;return y+'-'+String(m).padStart(2,'0')};
+const tk=n=>'৳ '+bnD(Math.round(n).toLocaleString('en-IN'));
+const ini=s=>esc(String(s).trim().slice(0,1));
+const val=o=>o&&typeof o==='object'?T(o):o;
+const mem=id=>S.members.find(m=>m.id===id);
+const PL=i=>S.plans[i]||S.plans[0];
+const exp=m=>addM(m.since,PL(m.plan).mo);
+const fee=p=>PL(mem(p.m)?.plan??0).fee;
+const stB=(k,g)=>`<span class="st${g?' g':''}">${tx(k)}</span>`;
+const payK=p=>p.p===1?['paid',1]:p.p===2?['submitted',0]:['due',0];
+const tbl=(hd,rows)=>`<div class="scroll"><table class="stack"><thead><tr>${hd.map(x=>`<th>${tx(x)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+const opts=(a,sel)=>a.map((c,i)=>`<option value="${i}"${String(i)===String(sel)?' selected':''}>${esc(val(c.n||c))}</option>`).join('');
+const ytOk=u=>/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(u);
+
+let evk='up';
+function renderSite(){
+ 
+ $('links').innerHTML=D.nav.map(n=>`<a href="#${n[0]}">${L==='bn'?n[1]:n[2]}</a>`).join('');
+ $('stats').innerHTML=[[S.members.length,'smem'],[S.events.filter(e=>e.dt.startsWith(today.slice(0,4))).length,'sev'],[new Set(S.members.map(m=>m.cat)).size,'scat']].map(s=>`<div><b>${bnD(s[0])}</b><span>${tx(s[1])}</span></div>`).join('');
+ $('vals').innerHTML=VALS.map((v,i)=>`<div><b>${bnD(i+1)}</b><span><h3>${T(v[0])}</h3><p>${T(v[1])}</p></span></div>`).join('');
+ $('comm').innerHTML=S.comm.map(c=>`<div><span class="av">${c.nm?ini(c.nm):'?'}</span><span><b>${c.nm?esc(c.nm):(L==='bn'?'নাম যোগ হবে':'Name to add')}</b><small>${esc(val(c.r))}</small></span></div>`).join('');
+ $('ben').innerHTML=BEN.map(b=>`<div>${ic(b[0])}<h3>${T(b[1])}</h3><p>${T(b[2])}</p></div>`).join('');
+ $('plans').innerHTML=S.plans.map((p,i)=>`<div class="plan${i===1?' hi':''}"><h3>${esc(val(p.n))}</h3><div class="pr">${tk(p.fee)} <small style="font-size:16px">/ ${L==='bn'?'মাস':'month'}</small></div><ul>${(PLANS[i]?.f||[]).map(x=>`<li>${T(x)}</li>`).join('')}<li>${tx('months')}: ${bnD(p.mo)}</li></ul><a class="btn" href="#membership" data-p="${i}">${tx('choose')}</a></div>`).join('');
+ const jc=$('j-cat').value,jp=$('j-pk').value;
+ $('j-cat').innerHTML=opts(CATS,jc);$('j-pk').innerHTML=opts(S.plans,jp);
+ const dc=$('dc').value;$('dc').innerHTML=`<option value="">${tx('all')}</option>`+opts(CATS,dc);
+ $('dq').placeholder=tx('search');
+ const list=evk==='up'?S.events.filter(e=>e.dt>=today).sort((a,b)=>a.dt<b.dt?-1:1):S.events.filter(e=>e.dt<today).sort((a,b)=>a.dt<b.dt?1:-1);
+ $('evs').innerHTML=list.map(e=>{const[,m,d]=e.dt.split('-');return `<div class="ev"><div class="dt"><b>${bnD(+d)}</b><span>${MON[L][+m-1]} ${bnD(e.dt.slice(0,4))}</span></div><div><h3>${esc(val(e.t))}</h3><p>${esc(val(e.d))}</p></div><span class="tag">${esc(val(e.k))}</span></div>`}).join('')||`<p class="note">—</p>`;
+ renderDir();
+ const ap=S.posts.filter(p=>p.st==='a').sort((a,b)=>a.dt<b.dt?1:-1);
+ $('postl').innerHTML=ap.map(p=>{const m=mem(p.m);return `<div class="card"><div class="top"><span class="av">${ini(m?.biz||'?')}</span><span><h3>${esc(m?.biz||'')}</h3><small>${esc(m?.nm||'')} · ${fmtD(p.dt)}</small></span></div><p>${esc(p.t)}</p></div>`}).join('')||`<p>${tx('nopost')}</p>`;
+ $('gal').innerHTML=S.gal.map((g,i)=>`<figure>${photo(i)}<figcaption>${esc(val(g))}</figcaption></figure>`).join('');
+ const st=S.set;
+ $('ctl').innerHTML=[['phone',st.phone],['WhatsApp',st.wa],['email',st.email],['fb',st.fb],['addr',st.addr]].map(r=>`<div><span>${esc(tx(r[0]))}</span>${esc(r[1])}</div>`).join('');
+}
+function photo(i){const h=[['#6e1428','#e2c26a'],['#3e0a16','#c9a13b'],['#f3e3c4','#6e1428']][i%3];return `<svg viewBox="0 0 220 150" aria-hidden="true"><rect width="220" height="150" fill="${h[0]}"/><rect x="20" y="95" width="180" height="12" fill="${h[1]}" opacity=".25"/>${[40,80,120,160].map((x,j)=>`<circle cx="${x+(i%2)*10}" cy="${70-(j%2)*6}" r="13" fill="${h[1]}"/><path d="M${x+(i%2)*10-17} ${120-(j%2)*6} q17 -40 34 0z" fill="${h[1]}"/>`).join('')}</svg>`}
+const thumb=`<svg viewBox="0 0 120 68" aria-hidden="true"><rect width="120" height="68" fill="#3e0a16"/><circle cx="60" cy="34" r="18" fill="#c9a13b"/><path d="M54 25 L70 34 L54 43Z" fill="#111"/></svg>`;
+function renderDir(){
+ const q=$('dq').value.trim().toLowerCase(),c=$('dc').value;
+ const l=S.members.filter(m=>m.show&&(c===''||m.cat==c)&&(!q||(m.nm+m.biz+m.d).toLowerCase().includes(q)));
+ $('dirl').innerHTML=l.map(m=>`<div class="card"><div class="top"><span class="av">${ini(m.biz)}</span><span><h3>${esc(m.biz)}</h3><small>${esc(m.nm)} · ${T(CATS[m.cat])}</small></span></div><p>${esc(m.d)}</p><small>${tx('phone')}: ${esc(m.ph)}</small></div>`).join('')||`<p class="mut">—</p>`;
+}
+$('dq').addEventListener('input',renderDir);$('dc').addEventListener('change',renderDir);
+$('evtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;evk=b.dataset.k;for(const x of $('evtabs').children)x.setAttribute('aria-pressed',x===b);renderSite()});
+$('plans').addEventListener('click',e=>{const a=e.target.closest('[data-p]');if(a){e.preventDefault();$('j-pk').value=a.dataset.p;$('jf').scrollIntoView()}});
+$('jf').addEventListener('submit',e=>{e.preventDefault();S.apps.push({id:'a'+Date.now(),nm:$('j-nm').value,ph:$('j-ph').value,biz:$('j-biz').value,cat:+$('j-cat').value,plan:+$('j-pk').value,msg:$('j-msg').value,st:'p'});save();$('jf').reset();$('jf').hidden=true;$('jok').hidden=false});
+
+function sideHTML(items,cur,who){return `<div class="who">${who}</div>`+items.map(k=>`<button data-k="${k}" aria-current="${k===cur}">${tx(k)}</button>`).join('')+`<button data-k="_site">${tx('site')}</button>`}
+function learnHTML(admin){return S.learn.map((t,ti)=>`<div class="box"><div class="row" style="justify-content:space-between"><h3>${esc(val(t.t))}</h3><span class="mut">${bnD(t.v.length)} ${tx('videos')}</span></div>${t.v.map((v,vi)=>`<div class="vid">${thumb}<div class="row" style="justify-content:space-between"><b>${esc(v.t)}</b><span class="row">${ytOk(v.u)?`<a class="btn s" href="${esc(v.u)}" target="_blank" rel="noopener">${tx('watch')}</a>`:`<span class="mut" style="font-size:14px">${L==='bn'?'লিংক যোগ হবে':'Link to add'}</span>`}${admin?`<button class="btn o s" data-dv="${ti}.${vi}">${tx('del')}</button>`:''}</span></div></div>`).join('')}</div>`).join('')}
+
+/* member panel */
+let me=null,mtab='dash';
+try{me=sessionStorage.getItem('rw-me')}catch(e){}
+function renderMember(){
+ $('mpick').innerHTML=S.members.map(m=>`<option value="${m.id}">${esc(m.nm)} (${esc(m.biz)})</option>`).join('');
+ const m=me&&mem(me);
+ $('mlogin').hidden=!!m;$('mpanel').hidden=!m;if(!m)return;
+ $('mside').innerHTML=sideHTML(['dash','profile','myev','myfee','posts','learn'],mtab,esc(m.nm))+`<button data-k="_out">${tx('logout')}</button>`;
+ const P=PL(m.plan),myp=S.pays.filter(p=>p.m===m.id).sort((a,b)=>a.mo<b.mo?1:-1),dueN=myp.filter(p=>p.p===0).length,ex=exp(m);
+ const up=S.events.filter(e=>e.dt>=today).sort((a,b)=>a.dt<b.dt?-1:1);
+ let h='';
+ if(mtab==='dash')h=`<h2>${tx('welcome')}, ${esc(m.nm)}</h2>
+  <div class="mcard"><span style="color:var(--y2);font-weight:700">${esc(S.set.name)} · ${tx('card')}</span><b>${esc(m.nm)}</b><span>${esc(m.biz)}</span><span>${esc(val(P.n))} · ${tx('expires')}: ${fmtM(ex)}</span></div>
+  <div class="kpi"><div><b>${bnD(S.events.filter(e=>e.go.includes(m.id)&&e.dt>=today).length)}</b><span>${tx('myev')}</span></div><div><b>${tk(dueN*P.fee)}</b><span>${tx('totaldue')}</span></div><div><b>${ex>=cur?tx('active'):tx('expired')}</b><span>${tx('status')}</span></div></div>`;
+ if(mtab==='profile')h=`<h2>${tx('profile')}</h2><form class="f box" id="pf">
+  <label>${tx('name')}<input id="p-nm" value="${esc(m.nm)}"></label><label>${tx('phone')}<input id="p-ph" value="${esc(m.ph)}"></label>
+  <label>${tx('biz')}<input id="p-biz" value="${esc(m.biz)}"></label><label>${tx('type')}<select id="p-cat">${opts(CATS,m.cat)}</select></label>
+  <label class="full">${tx('desc')}<textarea id="p-d">${esc(m.d)}</textarea></label>
+  <label class="full chk"><input type="checkbox" id="p-show"${m.show?' checked':''}>${tx('show')}</label>
+  <div class="full row"><button class="btn">${tx('save')}</button><span id="p-ok" class="mut"></span></div></form>`;
+ if(mtab==='myev')h=`<h2>${tx('myev')}</h2>`+up.map(e=>{const g=e.go.includes(m.id);return `<div class="box" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><div><h3>${esc(val(e.t))}</h3><p class="mut">${fmtD(e.dt)} · ${bnD(e.go.length)} ${tx('going')}</p></div><button class="btn${g?'':' o'}" data-rsvp="${e.id}">${tx(g?'unrsvp':'rsvp')}</button></div>`}).join('');
+ if(mtab==='myfee'){const d=myp.filter(p=>p.p===0);h=`<h2>${tx('myfee')}</h2>`+(d.length?`<form class="f box" id="payf"><h3 class="full">${tx('paynow')}</h3><label>${tx('month')}<select id="pay-id">${d.map(p=>`<option value="${p.id}">${fmtM(p.mo)} · ${tk(P.fee)}</option>`).join('')}</select></label><label>${tx('method')}<select id="pay-me"><option>bKash</option><option>Nagad</option><option>Rocket</option><option>Cash</option></select></label><label class="full">${tx('trx')}<input id="pay-trx" required></label><div class="full"><button class="btn">${tx('paynow')}</button></div></form>`:'')+tbl(['month','amount','method','status'],myp.map(p=>{const k=payK(p);return `<tr><td>${fmtM(p.mo)}</td><td>${tk(P.fee)}</td><td>${esc(p.me||'')}</td><td>${stB(k[0],k[1])}</td></tr>`}))}
+ if(mtab==='posts'){const mine=S.posts.filter(p=>p.m===m.id);h=`<h2>${tx('posts')}</h2><form class="box" id="postf"><label>${tx('newpost')}<textarea id="post-t" required></textarea></label><div><button class="btn">${tx('sendrev')}</button></div></form>`+tbl(['date','body','status'],mine.map(p=>`<tr><td>${fmtD(p.dt)}</td><td>${esc(p.t)}</td><td>${stB(p.st==='a'?'approved':p.st==='r'?'rejected':'pending',p.st==='a')}</td></tr>`))}
+ if(mtab==='learn')h=`<h2>${tx('learn')}</h2>`+learnHTML(false);
+ $('mmain').innerHTML=h;
+}
+$('mgo').addEventListener('click',()=>{me=$('mpick').value;try{sessionStorage.setItem('rw-me',me)}catch(e){}mtab='dash';renderMember()});
+$('mside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+ if(k==='_site'){location.hash='home';return}
+ if(k==='_out'){me=null;try{sessionStorage.removeItem('rw-me')}catch(e){}renderMember();return}
+ mtab=k;renderMember()});
+$('mmain').addEventListener('click',e=>{const b=e.target.closest('[data-rsvp]');if(!b)return;const ev=S.events.find(x=>x.id===b.dataset.rsvp);const i=ev.go.indexOf(me);i<0?ev.go.push(me):ev.go.splice(i,1);save();renderMember()});
+$('mmain').addEventListener('submit',e=>{e.preventDefault();const id=e.target.id,m=mem(me);
+ if(id==='pf'){Object.assign(m,{nm:$('p-nm').value,ph:$('p-ph').value,biz:$('p-biz').value,cat:+$('p-cat').value,d:$('p-d').value,show:$('p-show').checked});save();renderMember();$('p-ok').textContent=tx('saved');return}
+ if(id==='payf')Object.assign(S.pays.find(p=>p.id===$('pay-id').value),{p:2,me:$('pay-me').value,trx:$('pay-trx').value});
+ if(id==='postf')S.posts.push({id:'b'+Date.now(),m:me,t:$('post-t').value,st:'p',dt:today});
+ save();renderMember()});
+
+/* admin panel */
+let atab='dash',nlog='';
+function months(){const s=new Set([...S.pays.filter(p=>p.p===1).map(p=>p.mo),...S.exps.map(x=>x.mo)]);return [...s].sort()}
+function renderAdmin(){
+ const pend=S.apps.filter(a=>a.st==='p'),ver=S.pays.filter(p=>p.p===2),pp=S.posts.filter(p=>p.st==='p');
+ const badge=k=>{const n={mems:pend.length,pays:ver.length,posts:pp.length}[k];return n?` (${bnD(n)})`:''};
+ $('aside').innerHTML=`<div class="who">Admin</div>`+MODS.map(k=>`<button data-k="${k}" aria-current="${k===atab}">${tx(k)}${badge(k)}</button>`).join('')+`<button data-k="_site">${tx('site')}</button><button data-k="_reset">${tx('reset')}</button>`;
+ const inc=mo=>S.pays.filter(p=>p.p===1&&p.mo===mo).reduce((s,p)=>s+fee(p),0),out=mo=>S.exps.filter(x=>x.mo===mo).reduce((s,x)=>s+ +x.a,0);
+ const totIn=S.pays.filter(p=>p.p===1).reduce((s,p)=>s+fee(p),0);
+ let h='';
+ if(atab==='dash')h=`<h2>${tx('dash')}</h2><div class="kpi"><div><b>${bnD(S.members.length)}</b><span>${tx('mems')}</span></div><div><b>${tk(inc(cur))}</b><span>${tx('collected')}</span></div><div><b>${tk(totIn)}</b><span>${tx('income')} (${L==='bn'?'মোট':'total'})</span></div><div><b>${bnD(S.events.filter(e=>e.dt>=today).length)}</b><span>${tx('upev')}</span></div></div>
+  <div class="box"><h3>${L==='bn'?'আপনার কাজ বাকি':'Waiting for you'}</h3><p>${tx('apps')}: <b>${bnD(pend.length)}</b> · ${tx('submitted')}: <b>${bnD(ver.length)}</b> · ${tx('posts')}: <b>${bnD(pp.length)}</b></p></div>
+  <div class="box"><h3>${tx('upev')}</h3>${S.events.filter(e=>e.dt>=today).sort((a,b)=>a.dt<b.dt?-1:1).map(e=>`<p>${fmtD(e.dt)} · <b>${esc(val(e.t))}</b> · ${bnD(e.go.length)} ${tx('going')}</p>`).join('')}</div>`;
+ if(atab==='mems')h=`<h2>${tx('apps')}</h2>`+(pend.length?tbl(['name','biz','phone','plan','act'],pend.map(a=>`<tr><td>${esc(a.nm)}</td><td>${esc(a.biz)}<br><small class="mut">${esc(a.msg)}</small></td><td>${esc(a.ph)}</td><td>${esc(val(PL(a.plan).n))}</td><td><div class="row"><button class="btn s" data-ap="${a.id}">${tx('approve')}</button><button class="btn o s" data-rj="${a.id}">${tx('reject')}</button></div></td></tr>`)):`<p class="mut">${tx('noapps')}</p>`)
+  +`<h2>${tx('mems')}</h2>`+tbl(['name','biz','plan','expires','show','act'],S.members.map(m=>`<tr><td>${esc(m.nm)}<br><small class="mut">${esc(m.ph)}</small></td><td>${esc(m.biz)}</td><td><select data-mp="${m.id}" aria-label="plan">${opts(S.plans,m.plan)}</select></td><td>${stB(exp(m)>=cur?'active':'expired',exp(m)>=cur)} ${fmtM(exp(m))}</td><td><input type="checkbox" data-ms="${m.id}"${m.show?' checked':''} aria-label="show" style="width:22px;min-height:22px"></td><td><div class="row"><button class="btn s" data-rn="${m.id}">${L==='bn'?'নবায়ন':'Renew'}</button><button class="btn o s" data-dm="${m.id}">${tx('del')}</button></div></td></tr>`));
+ if(atab==='mship')h=`<h2>${tx('mship')}</h2><form class="box" id="plf">`+S.plans.map((p,i)=>`<div class="f"><label>${tx('name')}<input data-pn="${i}" value="${esc(val(p.n))}"></label><label>${tx('fee')} (৳/${L==='bn'?'মাস':'mo'})<input type="number" min="0" data-pf="${i}" value="${p.fee}"></label><label>${tx('months')}<input type="number" min="1" data-pm="${i}" value="${p.mo}"></label><label>${tx('mems')}<input disabled value="${bnD(S.members.filter(m=>m.plan===i).length)}"></label></div>`).join('<hr style="border:0;border-top:1px solid var(--line);width:100%">')+`<div class="row"><button class="btn">${tx('save')}</button><button class="btn o" type="button" id="pladd">${tx('add')}</button><span class="mut" id="pl-ok"></span></div></form>`;
+ if(atab==='pays')h=`<h2>${tx('pays')}</h2>`+tbl(['name','month','amount','method','trx','status','act'],S.pays.slice().sort((a,b)=>(b.p===2)-(a.p===2)||a.p-b.p||(a.mo<b.mo?1:-1)).map(p=>{const m=mem(p.m);if(!m)return'';const k=payK(p);return `<tr><td>${esc(m.nm)}</td><td>${fmtM(p.mo)}</td><td>${tk(fee(p))}</td><td>${esc(p.me)}</td><td>${esc(p.trx)}</td><td>${stB(k[0],k[1])}</td><td>${p.p===2?`<div class="row"><button class="btn s" data-vy="${p.id}">${tx('verify')}</button><button class="btn o s" data-vn="${p.id}">${tx('reject')}</button></div>`:p.p===0?`<button class="btn o s" data-pay="${p.id}">${tx('markpaid')}</button>`:''}</td></tr>`}));
+ if(atab==='evm')h=`<h2>${tx('evm')}</h2><form class="f box" id="ef"><h3 class="full">${tx('addev')}</h3><label>${tx('title')}<input id="e-t" required></label><label>${tx('date')}<input id="e-dt" type="date" required></label><label>${tx('type')}<input id="e-k" required></label><label>${tx('desc')}<input id="e-d"></label><div class="full"><button class="btn">${tx('add')}</button></div></form>`+tbl(['date','title','going','act'],S.events.slice().sort((a,b)=>a.dt<b.dt?1:-1).map(e=>`<tr><td>${fmtD(e.dt)}</td><td>${esc(val(e.t))}</td><td>${bnD(e.go.length)}</td><td><button class="btn o s" data-de="${e.id}">${tx('del')}</button></td></tr>`))
+  +`<h2 style="margin-top:12px">${tx('galm')}</h2><form class="box row" id="gf"><label style="flex:1 1 240px">${tx('caption')}<input id="g-c" required></label><button class="btn" style="align-self:end">${tx('gadd')}</button></form><p class="note">${tx('gnote')}</p><div class="gal">${S.gal.map((g,i)=>`<figure>${photo(i)}<figcaption class="row" style="justify-content:space-between">${esc(val(g))}<button class="btn o s" data-dg="${i}">${tx('del')}</button></figcaption></figure>`).join('')}</div>`;
+ if(atab==='posts')h=`<h2>${tx('posts')}</h2>`+tbl(['date','name','body','status','act'],S.posts.slice().sort((a,b)=>(a.st==='p'?0:1)-(b.st==='p'?0:1)||(a.dt<b.dt?1:-1)).map(p=>`<tr><td>${fmtD(p.dt)}</td><td>${esc(mem(p.m)?.biz||'')}</td><td>${esc(p.t)}</td><td>${stB(p.st==='a'?'approved':p.st==='r'?'rejected':'pending',p.st==='a')}</td><td>${p.st==='p'?`<div class="row"><button class="btn s" data-pa="${p.id}">${tx('approve')}</button><button class="btn o s" data-pr="${p.id}">${tx('reject')}</button></div>`:`<button class="btn o s" data-pd="${p.id}">${tx('del')}</button>`}</td></tr>`));
+ if(atab==='learn')h=`<h2>${tx('learn')}</h2><form class="f box" id="lf"><h3 class="full">${tx('addv')}</h3><label>${tx('topic')}<input id="l-t" list="l-ts" required><datalist id="l-ts">${S.learn.map(t=>`<option value="${esc(val(t.t))}">`).join('')}</datalist></label><label>${tx('vtitle')}<input id="l-v" required></label><label class="full">${tx('vlink')}<input id="l-u" type="url" placeholder="https://youtube.com/..."></label><div class="full"><button class="btn">${tx('add')}</button></div></form>`+learnHTML(true);
+ if(atab==='notif')h=`<h2>${tx('notif')}</h2><p class="note" style="margin:0">${tx('notifnote')}</p><form class="f box" id="nf"><label>${tx('channel')}<select id="n-c"><option>SMS</option><option>Email</option><option>Push</option></select></label><label>${tx('to')}<select id="n-to"><option value="all">${tx('allm')}</option><option value="due">${tx('duem')}</option>${S.events.filter(e=>e.dt>=today).map(e=>`<option value="${e.id}">${esc(val(e.t))}</option>`).join('')}</select></label><label class="full">${tx('msg')}<textarea id="n-m" required></textarea></label><div class="full row"><button class="btn">${tx('send')}</button><span class="mut">${esc(nlog)}</span></div></form><h3>${tx('sentlog')}</h3>`+tbl(['date','channel','to','msg'],S.notes.slice().reverse().map(n=>`<tr><td>${fmtD(n.dt)}</td><td>${esc(n.c)}</td><td>${bnD(n.n)}</td><td>${esc(n.m)}</td></tr>`));
+ if(atab==='reports'){const ms=months().slice(-6),mx=Math.max(1,...ms.map(m=>Math.max(inc(m),out(m))));const ti=ms.reduce((s,m)=>s+inc(m),0),to=ms.reduce((s,m)=>s+out(m),0);
+  h=`<h2>${tx('reports')}</h2><div class="kpi"><div><b>${tk(ti)}</b><span>${tx('income')}</span></div><div><b>${tk(to)}</b><span>${tx('expense')}</span></div><div><b>${tk(ti-to)}</b><span>${tx('net')}</span></div></div>
+  <div class="box bars"><h3>${tx('income')} / ${tx('expense')}</h3>${ms.map(m=>`<div><span>${fmtM(m)}</span><span><i class="in" style="width:${inc(m)/mx*100}%"></i><i class="ex" style="width:${out(m)/mx*100}%;margin-top:3px"></i></span><span>${tk(inc(m)-out(m))}</span></div>`).join('')}<p class="note" style="margin:0">${L==='bn'?'সোনালি: আয় · মেরুন: ব্যয় · ডানে নিট':'Gold: income · Maroon: expense · Net on right'}</p></div>
+  <form class="f box" id="xf"><h3 class="full">${tx('addexp')}</h3><label>${tx('item')}<input id="x-i" required></label><label>${tx('amount')}<input id="x-a" type="number" min="1" required></label><label>${tx('month')}<input id="x-m" type="month" value="${cur}" required></label><div style="align-self:end"><button class="btn">${tx('add')}</button></div></form>`+tbl(['month','item','amount','act'],S.exps.slice().sort((a,b)=>a.mo<b.mo?1:-1).map(x=>`<tr><td>${fmtM(x.mo)}</td><td>${esc(x.it)}</td><td>${tk(x.a)}</td><td><button class="btn o s" data-dx="${x.id}">${tx('del')}</button></td></tr>`))}
+ if(atab==='staff')h=`<h2>${tx('staff')}</h2><form class="f box" id="sf"><h3 class="full">${tx('addstaff')}</h3><label>${tx('name')}<input id="s-n" required></label><label>${tx('role')}<input id="s-r" required></label><div class="full"><button class="btn">${tx('add')}</button></div></form>`+S.staff.map(s=>`<div class="box"><div class="row" style="justify-content:space-between"><h3>${esc(s.nm)} <span class="mut" style="font-weight:500">· ${esc(s.role)}</span></h3><button class="btn o s" data-ds="${s.id}">${tx('del')}</button></div><div class="row">${MODS.map(k=>`<label class="chk"><input type="checkbox" data-sp="${s.id}" data-m="${k}"${s.p.includes(k)?' checked':''}>${tx(k)}</label>`).join('')}</div></div>`).join('');
+ if(atab==='settings'){const s=S.set;h=`<h2>${tx('settings')}</h2><form class="f box" id="stf">${[['name','sitename'],['phone','phone'],['wa','WhatsApp'],['email','email'],['fb','fb'],['addr','addr']].map(r=>`<label>${esc(tx(r[1]))}<input data-set="${r[0]}" value="${esc(s[r[0]])}"></label>`).join('')}<label class="full chk"><input type="checkbox" id="st-otp"${s.otp?' checked':''}>${tx('otp')}</label><div class="full row"><button class="btn">${tx('save')}</button><span class="mut" id="st-ok"></span></div></form>
+  <form class="box" id="cmf"><h3>${tx('comm')}</h3><p class="mut">${L==='bn'?'এখানে বসানো নাম ও পদ ওয়েবসাইটের "আমাদের সম্পর্কে" অংশে দেখা যাবে।':'Names and posts set here appear in the About section of the website.'}</p>${S.comm.map((c,i)=>`<div class="f" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end"><label>${L==='bn'?'পদ':'Post'}<input data-cr="${i}" value="${esc(val(c.r))}"></label><label>${tx('name')}<input data-cn="${i}" value="${esc(c.nm)}"></label><button class="btn o s" type="button" data-dc="${i}">${tx('del')}</button></div>`).join('')}<div class="row"><button class="btn">${tx('save')}</button><button class="btn o" type="button" id="cmadd">${tx('add')}</button><span class="mut" id="cm-ok"></span></div></form>`}
+ $('amain').innerHTML=h;
+}
+$('aside').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+ if(k==='_site'){location.hash='home';return}
+ if(k==='_reset'){S=SEED();save();renderSite();renderAdmin();return}
+ atab=k;nlog='';renderAdmin()});
+$('amain').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,f=(a,id)=>a.find(x=>x.id===id);
+ if(d.ap){const a=f(S.apps,d.ap);a.st='a';const id='m'+Date.now();S.members.push({id,nm:a.nm,biz:a.biz,cat:a.cat,plan:a.plan,ph:a.ph,d:a.msg||'',show:true,since:cur});S.pays.push({id:'p'+Date.now(),m:id,mo:cur,p:0,me:'',trx:''})}
+ else if(d.rj)f(S.apps,d.rj).st='r';
+ else if(d.rn){const m=f(S.members,d.rn);m.since=cur}
+ else if(d.dm)S.members=S.members.filter(x=>x.id!==d.dm);
+ else if(d.de)S.events=S.events.filter(x=>x.id!==d.de);
+ else if(d.pay)Object.assign(f(S.pays,d.pay),{p:1,me:'Cash'});
+ else if(d.vy)f(S.pays,d.vy).p=1;
+ else if(d.vn)Object.assign(f(S.pays,d.vn),{p:0,trx:''});
+ else if(d.dg)S.gal.splice(+d.dg,1);
+ else if(d.pa)f(S.posts,d.pa).st='a';
+ else if(d.pr)f(S.posts,d.pr).st='r';
+ else if(d.pd)S.posts=S.posts.filter(x=>x.id!==d.pd);
+ else if(d.dv){const[t,v]=d.dv.split('.').map(Number);S.learn[t].v.splice(v,1);if(!S.learn[t].v.length)S.learn.splice(t,1)}
+ else if(d.dx)S.exps=S.exps.filter(x=>x.id!==d.dx);
+ else if(d.ds)S.staff=S.staff.filter(x=>x.id!==d.ds);
+ else if(d.dc)S.comm.splice(+d.dc,1);
+ else if(b.id==='cmadd')S.comm.push({r:L==='bn'?'নতুন পদ':'New post',nm:''});
+ else if(b.id==='pladd')S.plans.push({n:L==='bn'?'নতুন প্যাকেজ':'New plan',fee:1000,mo:12});
+ else return;
+ save();renderAdmin();renderSite()});
+$('amain').addEventListener('change',e=>{const d=e.target.dataset;
+ if(d.mp)mem(d.mp).plan=+e.target.value;
+ else if(d.ms)mem(d.ms).show=e.target.checked;
+ else if(d.sp){const s=S.staff.find(x=>x.id===d.sp);s.p=e.target.checked?[...new Set([...s.p,d.m])]:s.p.filter(x=>x!==d.m)}
+ else return;
+ save();renderSite();if(d.mp)renderAdmin()});
+$('amain').addEventListener('submit',e=>{e.preventDefault();const id=e.target.id;
+ if(id==='ef')S.events.push({id:'e'+Date.now(),dt:$('e-dt').value,t:$('e-t').value,d:$('e-d').value,k:$('e-k').value,go:[]});
+ if(id==='gf')S.gal.unshift($('g-c').value);
+ if(id==='plf'){S.plans.forEach((p,i)=>{const n=document.querySelector(`[data-pn="${i}"]`).value;if(n!==val(p.n))p.n=n;p.fee=+document.querySelector(`[data-pf="${i}"]`).value||0;p.mo=+document.querySelector(`[data-pm="${i}"]`).value||1})}
+ if(id==='lf'){const tn=$('l-t').value.trim(),u=$('l-u').value.trim();let t=S.learn.find(x=>val(x.t)===tn);if(!t){t={id:'l'+Date.now(),t:tn,v:[]};S.learn.push(t)}t.v.push({t:$('l-v').value,u:ytOk(u)?u:''})}
+ if(id==='nf'){const to=$('n-to').value,n=to==='all'?S.members.length:to==='due'?new Set(S.pays.filter(p=>p.p===0).map(p=>p.m)).size:(S.events.find(x=>x.id===to)?.go.length||0);S.notes.push({dt:today,c:$('n-c').value,n,m:$('n-m').value});nlog=tx('queued')}
+ if(id==='xf')S.exps.push({id:'x'+Date.now(),mo:$('x-m').value,it:$('x-i').value,a:+$('x-a').value});
+ if(id==='sf')S.staff.push({id:'s'+Date.now(),nm:$('s-n').value,role:$('s-r').value,p:['dash']});
+ if(id==='cmf')S.comm.forEach((c,i)=>{const r=document.querySelector(`[data-cr="${i}"]`).value;if(r!==val(c.r))c.r=r;c.nm=document.querySelector(`[data-cn="${i}"]`).value});
+ if(id==='stf'){for(const i of document.querySelectorAll('[data-set]'))S.set[i.dataset.set]=i.value;S.set.otp=$('st-otp').checked}
+ save();renderSite();renderAdmin();
+ if(id==='plf')$('pl-ok').textContent=tx('saved');if(id==='stf')$('st-ok').textContent=tx('saved');if(id==='cmf')$('cm-ok').textContent=tx('saved')});
+function applyLang(){
+ document.documentElement.lang=L;
+ for(const el of document.querySelectorAll('[data-t]'))el.textContent=tx(el.dataset.t);
+ $('lang').textContent=L==='bn'?'English':'বাংলা';
+ renderSite();renderMember();renderAdmin();
+}
+$('lang').addEventListener('click',()=>{L=L==='bn'?'en':'bn';try{localStorage.setItem('rw-lang',L)}catch(e){}applyLang()});
+function route(){
+ const h=location.hash.slice(1);const v=h==='member'||h==='admin'?h:'site';
+ for(const id of ['site','member','admin'])$(id).hidden=id!==v;
+ if(v==='member')renderMember();if(v==='admin')renderAdmin();
+ if(v==='site'&&!$('site').hidden&&!h)window.scrollTo(0,0);
+}
+try{L=localStorage.getItem('rw-lang')||'bn'}catch(e){}
+applyLang();route();
+addEventListener("hashchange",()=>{const b=["site","member","admin"].find(i=>!$(i).hidden);route();const a=["site","member","admin"].find(i=>!$(i).hidden);if(a!==b)try{window.scrollTo(0,0)}catch(e){}});
+}
+</script>
+</body>
+</html>
