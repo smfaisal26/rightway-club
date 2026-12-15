@@ -339,6 +339,7 @@ nav.open #dd .links{display:flex;flex-direction:column;gap:0}nav.open #dd .links
     <label><span data-t="fpw2">আবার পাসওয়ার্ড</span><input id="j-pw2" type="password" minlength="8" required autocomplete="new-password"></label>
     <label class="full"><span data-t="fref">রেফারেল কোড (ঐচ্ছিক)</span><input id="j-ref" maxlength="40" autocomplete="off"></label>
     <label class="full"><span data-t="fmsg">আপনার সম্পর্কে কিছু লিখুন</span><textarea id="j-msg"></textarea></label>
+    <p class="e full" id="j-e" role="alert" style="margin:0"></p>
     <div class="full"><button class="btn" type="submit" data-t="submit">আবেদন জমা দিন</button></div>
    </form>
    <p class="okmsg" id="jok" hidden data-t="jok">ধন্যবাদ! আবেদনটি অ্যাডমিন প্যানেলে জমা হয়েছে (ডেমো: শুধু এই ব্রাউজারে)।</p>
@@ -553,7 +554,7 @@ $('evtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 $('plans').addEventListener('click',e=>{const a=e.target.closest('[data-p]');if(a){e.preventDefault();go('/register/');$('j-pk').value=a.dataset.p;jPay()}});
 function jPay(){const p=S.plans[+$('j-pk').value];const fee=p?+p.fee||0:0;const no=(S.set||{}).payno||'';$('j-pay').hidden=!fee;['j-pfrom','j-trx'].forEach(i=>$(i).required=fee>0);if(!fee)return;$('j-amt').innerHTML=`${tx('jpayamt')}: <b>${tk(fee)}</b> ${esc(perT(p))}`+(no?`<br>${tx('jpayto')}: <b>${esc(no)}${/personal/i.test(no)?'':' (PERSONAL)'}</b>`:'')}
 $('j-pk').addEventListener('change',jPay);
-$('jf').addEventListener('submit',async e=>{e.preventDefault();try{await ($('j-pw').value!==$('j-pw2').value?Promise.reject(new Error('pw_mismatch')):0);await api('apply',{pw:$('j-pw').value,nm:$('j-nm').value,ph:$('j-ph').value,em:$('j-em').value.trim(),biz:$('j-biz').value,cat:+$('j-cat').value,plan:+$('j-pk').value,pay:{me:$('j-pme').value,from:$('j-pfrom').value.trim(),trx:$('j-trx').value.trim()},msg:$('j-msg').value,ref:$('j-ref').value.trim()});try{localStorage.removeItem('rw-ref')}catch(e){}$('jf').reset();$('jf').hidden=true;$('jok').hidden=false}catch(x){toast(errT(x.message))}});
+$('jf').addEventListener('submit',async e=>{e.preventDefault();$('j-e').textContent='';try{await ($('j-pw').value!==$('j-pw2').value?Promise.reject(new Error('pw_mismatch')):0);await api('apply',{pw:$('j-pw').value,nm:$('j-nm').value,ph:$('j-ph').value,em:$('j-em').value.trim(),biz:$('j-biz').value,cat:+$('j-cat').value,plan:+$('j-pk').value,pay:{me:$('j-pme').value,from:$('j-pfrom').value.trim(),trx:$('j-trx').value.trim()},msg:$('j-msg').value,ref:$('j-ref').value.trim()});try{localStorage.removeItem('rw-ref')}catch(e){}$('jf').reset();$('jf').hidden=true;$('jok').hidden=false;window.scrollTo(0,0)}catch(x){$('j-e').textContent=errT(x.message);toast(errT(x.message))}});
 
 const KB='<button class="kb" type="button" aria-label="Menu">&#8942;</button>';
 document.addEventListener('click',e=>{const k=e.target.closest('.kb');if(k){e.stopPropagation();const box=k.id==='nkb'?k.closest('nav'):k.closest('.side');const o=box.classList.toggle('open');k.setAttribute('aria-expanded',o);return}const n=document.querySelector('nav.open');if(n&&(!e.target.closest('#dd')||e.target.closest('a')))n.classList.remove('open');const sb=e.target.closest('.side>button');if(sb)sb.parentElement.classList.remove('open')},true);

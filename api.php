@@ -39,7 +39,8 @@ function limit(string $key, int $max): void { $now = time(); q('DELETE FROM atte
   if ((int)q('SELECT COUNT(*) c FROM attempts WHERE ip=?', [$ip])->fetch()['c'] >= $max) fail('too_many', 429);
   q('INSERT INTO attempts(ip,t) VALUES(?,?)', [$ip, $now]); }
 function genpw(): string { $c = 'abcdefghjkmnpqrstuvwxyz23456789'; $s = ''; for ($i = 0; $i < 8; $i++) $s .= $c[random_int(0, strlen($c) - 1)]; return $s; }
-function normphone(string $p): string { return preg_replace('/[^0-9a-zA-Z_@.]/', '', $p); }
+function endig($s): string { return strtr((string)($s ?? ''), ['০'=>'0','১'=>'1','২'=>'2','৩'=>'3','৪'=>'4','৫'=>'5','৬'=>'6','৭'=>'7','৮'=>'8','৯'=>'9']); }
+function normphone($p): string { return preg_replace('/[^0-9a-zA-Z_@.]/', '', endig($p)); }
 function email($v): string { $e = mb_strtolower(str($v, 120)); if ($e !== '' && !filter_var($e, FILTER_VALIDATE_EMAIL)) fail('bad_email'); return $e; }
 function smtpSend(string $to, string $subj, string $body, string $from): bool {
   global $CFG; if (preg_match('/[\r\n<>]/', $to . $from)) throw new RuntimeException('bad address');
@@ -212,10 +213,10 @@ case 'pwreset': {
   out(['ok' => true]);
 }
 case 'apply': {
-  $nm = str($in['nm'] ?? '', 80); $ph = str($in['ph'] ?? '', 20); $biz = str($in['biz'] ?? '', 100);
+  $nm = str($in['nm'] ?? '', 80); $ph = endig(str($in['ph'] ?? '', 20)); $biz = str($in['biz'] ?? '', 100);
   if ($nm === '' || $ph === '' || $biz === '') fail('missing');
   if (strlen(preg_replace('/[^0-9]/', '', $ph)) < 6) fail('bad_phone');
-  if (count(array_filter(rows('apps'), fn($x) => $x['st'] === 'p' && normphone($x['ph']) === normphone($ph)))) fail('phone_taken');
+  if (count(array_filter(rows('apps'), fn($x) => ($x['st'] ?? '') === 'p' && normphone($x['ph'] ?? '') === normphone($ph)))) fail('phone_taken');
   limit('a', 10);
   $em = email($in['em'] ?? ''); if ($em === '') fail('missing');
   $pw = (string)($in['pw'] ?? ''); if (strlen($pw) < 8 || strlen($pw) > 200) fail('pw_short');
@@ -226,7 +227,7 @@ case 'apply': {
   $pi = (int)($in['plan'] ?? 0); if (!isset($pl[$pi]) || !empty($pl[$pi]['off'])) fail('bad_plan');
   $pay = null; $fee = (float)($pl[$pi]['fee'] ?? 0);
   if ($fee > 0) { $pin = is_array($in['pay'] ?? null) ? $in['pay'] : [];
-    $pay = ['me' => in_array($pin['me'] ?? '', ['bKash', 'Nagad', 'Rocket'], true) ? $pin['me'] : 'bKash', 'from' => str($pin['from'] ?? '', 20), 'trx' => str($pin['trx'] ?? '', 40), 'amt' => $fee];
+    $pay = ['me' => in_array($pin['me'] ?? '', ['bKash', 'Nagad', 'Rocket'], true) ? $pin['me'] : 'bKash', 'from' => endig(str($pin['from'] ?? '', 20)), 'trx' => endig(str($pin['trx'] ?? '', 40)), 'amt' => $fee];
     if (strlen($pay['trx']) < 4 || strlen(preg_replace('/[^0-9]/', '', $pay['from'])) < 6) fail('bad_trx'); }
   $id = nid('a'); put('apps', $id, ['id' => $id, 'nm' => $nm, 'ph' => $ph, 'biz' => $biz, 'cat' => (int)($in['cat'] ?? 0), 'plan' => (int)($in['plan'] ?? 0), 'msg' => str($in['msg'] ?? '', 600), 'st' => 'p', 'dt' => date('Y-m-d'), 'ref' => $ref, 'em' => $em, 'pay' => $pay, 'pwh' => password_hash($pw, PASSWORD_DEFAULT)]);
   out(['ok' => true]);
@@ -234,7 +235,7 @@ case 'apply': {
 // ---- member actions ----
 case 'wdreq': {
   $m = member(); if (!$m) fail('login', 401);
-  $amt = round((float)($in['a'] ?? 0), 2); $me = str($in['me'] ?? '', 20); $acc = str($in['acc'] ?? '', 30);
+  $amt = round((float)($in['a'] ?? 0), 2); $me = str($in['me'] ?? '', 20); $acc = endig(str($in['acc'] ?? '', 30));
   if ($amt <= 0 || $me === '' || $acc === '') fail('missing');
   $lk = fopen(sys_get_temp_dir() . '/rightway_wd.lock', 'c'); if ($lk) flock($lk, LOCK_EX);
   $st = refStats()[$m['id']] ?? ['bal' => 0]; if ($amt > $st['bal']) fail('low_balance');
