@@ -739,7 +739,7 @@ function route(){
  if(v==='member')renderMember();if(v==='admin')renderAdmin();
 }
 try{L=localStorage.getItem('rw-lang')||'bn'}catch(e){}
-{const r=new URLSearchParams(location.search).get('ref');try{if(r&&/^[a-z0-9]{1,40}$/i.test(r))localStorage.setItem('rw-ref',r);const v=localStorage.getItem('rw-ref');if(v&&$('j-ref'))$('j-ref').value=v}catch(e){}if(r)history.replaceState(null,'',location.pathname)}
+{const r=new URLSearchParams(location.search).get('ref');try{localStorage.removeItem('rw-ref')}catch(e){}if(r&&/^[a-z0-9]{1,40}$/i.test(r)&&$('j-ref'))$('j-ref').value=r;if(r)history.replaceState(null,'',location.pathname)}
 {const h=location.hash.slice(1);if(h){history.replaceState(null,'',h==='member'||h==='admin'?'/'+h+'/':location.pathname);if(h!=='member'&&h!=='admin')setTimeout(()=>toSec(h),300)}}
 applyLang();load();
 }
