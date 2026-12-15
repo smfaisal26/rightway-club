@@ -265,6 +265,7 @@ nav #dd .links a:hover{background:#f7efe9}
 nav #dd .links .ic{display:block;color:#6e1428;width:22px;height:22px}
 nav #dd>.btn{margin-top:10px;min-height:48px;text-align:center}
 }
+#regb[hidden]+.kb{margin-left:auto}
 @media(max-width:860px) and (prefers-reduced-motion:reduce){.snav,nav #dd,#scrim{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -527,7 +528,7 @@ async function api(a,body){
  if(!r.ok||!j.ok)throw new Error(j.error||('http'+r.status));return j}
 const errT=m=>D[m]?tx(m):tx('neterr')+(m&&/^[a-z_0-9]{2,20}$/.test(m)?` (${m})`:'');
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,4500)}
-async function load(){try{const j=await api('state');for(const k in S)if(j[k]!==undefined&&j[k]!==null)S[k]=j[k];if(Array.isArray(S.set))S.set={};ME=j.me}catch(e){console.warn(e)}renderAll()}
+async function load(){try{const j=await api('state');for(const k in S)if(j[k]!==undefined&&j[k]!==null)S[k]=j[k];if(Array.isArray(S.set))S.set={};ME=j.me;$('regb').hidden=!!ME}catch(e){console.warn(e)}renderAll()}
 async function act(fn){try{await fn();await load()}catch(e){toast(errT(e.message))}}
 const put=(coll,data,id)=>api('put',{coll,data,id});
 const delD=(coll,id)=>api('del',{coll,id});
