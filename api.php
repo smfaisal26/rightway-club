@@ -135,7 +135,7 @@ switch ($a) {
 case 'state': {
   $s = publicState(); $u = me(); $s['me'] = null;
   if ($u) {
-    $s['me'] = ['role' => $u['role'], 'login' => $u['login'], 'ref' => $u['ref'], 'perms' => perms()];
+    $s['me'] = ['role' => $u['role'], 'login' => $u['login'], 'ref' => $u['ref'], 'perms' => perms(), 'imp' => !empty($_SESSION['imp_from'])];
     if ($u['role'] === 'member') {
       $m = member(); if ($m) { $s['me']['name'] = $m['nm']; $s['members'] = array_values(array_filter($s['members'], fn($x) => $x['id'] !== $m['id'])); $s['members'][] = $m; }
       $s['pays'] = array_values(array_filter(rows('pays'), fn($p) => $p['m'] === $u['ref']));
@@ -166,7 +166,17 @@ case 'login': {
   if ((int)q('SELECT COUNT(*) c FROM attempts WHERE ip=?', [$ip])->fetch()['c'] >= 10) fail('too_many', 429);
   $u = q('SELECT id,pass FROM users WHERE login=?', [normphone(str($in['login'] ?? '', 40))])->fetch();
   if (!$u || !password_verify((string)($in['password'] ?? ''), $u['pass'])) { q('INSERT INTO attempts(ip,t) VALUES(?,?)', [$ip, $now]); fail('bad_login', 401); }
-  session_regenerate_id(true); $_SESSION['uid'] = $u['id']; out(['ok' => true]);
+  session_regenerate_id(true); unset($_SESSION['imp_from']); $_SESSION['uid'] = $u['id']; out(['ok' => true]);
+}
+case 'impersonate': {
+  $u = me(); if (!$u || $u['role'] !== 'admin') fail('forbidden', 403);
+  $t = q('SELECT id FROM users WHERE ref=? AND role=?', [str($in['id'] ?? '', 40), 'member'])->fetch(); if (!$t) fail('nf', 404);
+  session_regenerate_id(true); $_SESSION['imp_from'] = $u['id']; $_SESSION['uid'] = $t['id']; out(['ok' => true]);
+}
+case 'unimpersonate': {
+  $back = $_SESSION['imp_from'] ?? ''; if ($back === '') fail('forbidden', 403);
+  $a = q('SELECT id FROM users WHERE id=? AND role=?', [$back, 'admin'])->fetch(); if (!$a) { $_SESSION = []; session_destroy(); fail('login', 401); }
+  session_regenerate_id(true); unset($_SESSION['imp_from']); $_SESSION['uid'] = $a['id']; out(['ok' => true]);
 }
 case 'logout': { $_SESSION = []; session_destroy(); out(['ok' => true]); }
 case 'password': {
