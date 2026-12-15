@@ -214,7 +214,11 @@ case 'apply': {
   $pl = []; foreach (rows('cfg') as $x) if ($x['_k'] === 'plans') $pl = $x['v'];
   $ref = str($in['ref'] ?? '', 40); if ($ref !== '' && !doc('members', $ref)) fail('bad_ref');
   $pi = (int)($in['plan'] ?? 0); if (!isset($pl[$pi]) || !empty($pl[$pi]['off'])) fail('bad_plan');
-  $id = nid('a'); put('apps', $id, ['id' => $id, 'nm' => $nm, 'ph' => $ph, 'biz' => $biz, 'cat' => (int)($in['cat'] ?? 0), 'plan' => (int)($in['plan'] ?? 0), 'msg' => str($in['msg'] ?? '', 600), 'st' => 'p', 'dt' => date('Y-m-d'), 'ref' => $ref, 'em' => $em, 'pwh' => password_hash($pw, PASSWORD_DEFAULT)]);
+  $pay = null; $fee = (float)($pl[$pi]['fee'] ?? 0);
+  if ($fee > 0) { $pin = is_array($in['pay'] ?? null) ? $in['pay'] : [];
+    $pay = ['me' => in_array($pin['me'] ?? '', ['bKash', 'Nagad', 'Rocket'], true) ? $pin['me'] : 'bKash', 'from' => str($pin['from'] ?? '', 20), 'trx' => str($pin['trx'] ?? '', 40), 'amt' => $fee];
+    if (strlen($pay['trx']) < 4 || strlen(preg_replace('/[^0-9]/', '', $pay['from'])) < 6) fail('bad_trx'); }
+  $id = nid('a'); put('apps', $id, ['id' => $id, 'nm' => $nm, 'ph' => $ph, 'biz' => $biz, 'cat' => (int)($in['cat'] ?? 0), 'plan' => (int)($in['plan'] ?? 0), 'msg' => str($in['msg'] ?? '', 600), 'st' => 'p', 'dt' => date('Y-m-d'), 'ref' => $ref, 'em' => $em, 'pay' => $pay, 'pwh' => password_hash($pw, PASSWORD_DEFAULT)]);
   out(['ok' => true]);
 }
 // ---- member actions ----
@@ -303,7 +307,8 @@ case 'approve': {
   $login = normphone($ap['ph']); if ($login === '' || q('SELECT 1 FROM users WHERE login=?', [$login])->fetch()) fail('phone_taken');
   $id = nid('m'); $mo = date('Y-m');
   put('members', $id, ['id' => $id, 'nm' => $ap['nm'], 'biz' => $ap['biz'], 'cat' => $ap['cat'], 'plan' => $ap['plan'], 'ph' => $ap['ph'], 'd' => $ap['msg'] ?? '', 'show' => true, 'since' => $mo, 'jd' => date('Y-m-d'), 'ref' => (string)($ap['ref'] ?? ''), 'em' => (string)($ap['em'] ?? '')]);
-  $pid = nid('p'); put('pays', $pid, ['id' => $pid, 'm' => $id, 'mo' => $mo, 'p' => 0, 'me' => '', 'trx' => '']);
+  $ap_pay = is_array($ap['pay'] ?? null) && ($ap['pay']['trx'] ?? '') !== '' ? $ap['pay'] : null;
+  $pid = nid('p'); put('pays', $pid, ['id' => $pid, 'm' => $id, 'mo' => $mo, 'p' => $ap_pay ? 2 : 0, 'me' => $ap_pay['me'] ?? '', 'trx' => $ap_pay['trx'] ?? '', 'from' => $ap_pay['from'] ?? '']);
   $ap['st'] = 'a'; put('apps', $ap['id'], $ap);
   $own = !empty($ap['pwh']); $pw = $own ? '' : genpw();
   q('INSERT INTO users(id,login,pass,role,ref) VALUES(?,?,?,?,?)', [nid('u'), $login, $own ? $ap['pwh'] : password_hash($pw, PASSWORD_DEFAULT), 'member', $id]);
