@@ -143,7 +143,9 @@ case 'state': {
       $s['posts'] = array_values(array_filter(rows('posts'), fn($p) => ($p['st'] ?? '') === 'a' || $p['m'] === $u['ref']));
       $s['learn'] = rows('learn');
       if ($m) { $all = refStats(); $me = $all[$m['id']] ?? ['e' => [0,0,0], 'wd' => 0, 'pend' => 0, 'earn' => 0, 'bal' => 0]; unset($me['n'], $me['e']);
-        $s['refme'] = $me; $s['wd'] = array_values(array_filter(rows('wd'), fn($w) => ($w['m'] ?? '') === $m['id'])); }
+        $s['refme'] = $me; $s['wd'] = array_values(array_filter(rows('wd'), fn($w) => ($w['m'] ?? '') === $m['id']));
+        $s['notes'] = array_values(array_map(fn($n) => ['id' => $n['id'], 'dt' => $n['dt'] ?? '', 'ts' => $n['ts'] ?? ($n['dt'] ?? ''), 'm' => $n['m'] ?? ''], array_filter(rows('notes'), fn($n) => in_array($m['id'], (array)($n['r'] ?? []), true))));
+        $s['nseen'] = $m['nseen'] ?? ''; }
     } else {
       $P = perms();
       if ($u['role'] === 'staff') { $st = doc('staff', $u['ref']); $s['me']['name'] = $st['nm'] ?? $u['login']; } else { $pr = doc('uprof', $u['id']) ?: []; $s['me']['name'] = ($pr['nm'] ?? '') ?: 'Admin'; $s['me']['ph'] = $pr['ph'] ?? ''; }
@@ -178,6 +180,21 @@ case 'unimpersonate': {
   $back = $_SESSION['imp_from'] ?? ''; if ($back === '') fail('forbidden', 403);
   $a = q('SELECT id FROM users WHERE id=? AND role=?', [$back, 'admin'])->fetch(); if (!$a) { $_SESSION = []; session_destroy(); fail('login', 401); }
   session_regenerate_id(true); unset($_SESSION['imp_from']); $_SESSION['uid'] = $a['id']; out(['ok' => true]);
+}
+case 'notify': {
+  need('notif'); $to = str($in['to'] ?? '', 40); $msg = str($in['m'] ?? '', 2000); if ($msg === '') fail('missing');
+  $mems = rows('members'); $ids = [];
+  if ($to === 'all') $ids = array_column($mems, 'id');
+  elseif ($to === 'due') { foreach (rows('pays') as $p) if ((int)($p['p'] ?? 0) === 0) $ids[] = $p['m'] ?? ''; }
+  elseif ($ev = doc('events', $to)) $ids = (array)($ev['go'] ?? []);
+  elseif (doc('members', $to)) $ids = [$to];
+  else fail('nf', 404);
+  $ids = array_values(array_unique(array_filter($ids, 'is_string')));
+  $id = nid('n'); put('notes', $id, ['id' => $id, 'dt' => date('Y-m-d'), 'ts' => date('Y-m-d H:i:s'), 'c' => 'bell', 'to' => $to, 'n' => count($ids), 'r' => $ids, 'm' => $msg]);
+  out(['ok' => true, 'n' => count($ids)]);
+}
+case 'notifseen': {
+  $m = member(); if (!$m) fail('login', 401); $m['nseen'] = date('Y-m-d H:i:s'); put('members', $m['id'], $m); out(['ok' => true]);
 }
 case 'logout': { $_SESSION = []; session_destroy(); out(['ok' => true]); }
 case 'password': {
