@@ -79,7 +79,7 @@ session_start();
 function me() { static $u = false; if ($u === false) { $u = null; if (!empty($_SESSION['uid'])) { $u = q('SELECT id,login,role,ref FROM users WHERE id=?', [$_SESSION['uid']])->fetch() ?: null; } } return $u; }
 function perms(): array {
   $u = me(); if (!$u) return [];
-  if ($u['role'] === 'admin') return ['dash','mems','mship','pays','evm','posts','learn','tasks','notif','reports','staff','settings'];
+  if ($u['role'] === 'admin') return ['dash','mems','mship','pays','evm','posts','learn','tasks','fines','notif','reports','staff','settings'];
   if ($u['role'] === 'staff') { $s = doc('staff', $u['ref']); return $s['p'] ?? []; }
   return [];
 }
@@ -96,7 +96,7 @@ $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($a !== 'state' && !$isPost) fail('method');
 
 // collection -> module that may edit it
-$COLL_MOD = ['members' => 'mems', 'apps' => 'mems', 'pays' => 'pays', 'events' => 'evm', 'posts' => 'posts', 'learn' => 'learn', 'notes' => 'notif', 'exps' => 'reports', 'staff' => 'staff', 'wd' => 'pays', 'tasks' => 'tasks', 'tsub' => 'tasks'];
+$COLL_MOD = ['members' => 'mems', 'apps' => 'mems', 'pays' => 'pays', 'events' => 'evm', 'posts' => 'posts', 'learn' => 'learn', 'notes' => 'notif', 'exps' => 'reports', 'staff' => 'staff', 'wd' => 'pays', 'tasks' => 'tasks', 'tsub' => 'tasks', 'fpay' => 'fines'];
 $CFG_MOD = ['plans' => 'mship', 'comm' => 'settings', 'set' => 'settings', 'gal' => 'evm', 'refset' => 'mship'];
 
 function cfgAll(): array { $c = []; foreach (rows('cfg') as $x) $c[$x['_k']] = $x['v']; return $c; }
@@ -129,9 +129,30 @@ function publicState(): array {
   $all = []; foreach (rows('members') as $m) $all[$m['id']] = $m;
   $comm = []; foreach ((array)($c['comm'] ?? []) as $cid) if (is_string($cid) && isset($all[$cid])) { $m = $all[$cid]; $comm[] = ['id' => $cid, 'nm' => $m['nm'], 'pic' => $m['pic'] ?? '', 'biz' => $m['biz'] ?? '', 'pub' => !empty($m['show'])]; }
   return ['plans' => $c['plans'] ?? [], 'comm' => $comm, 'set' => $c['set'] ?? new stdClass, 'gal' => $c['gal'] ?? [], 'events' => rows('events'), 'members' => $mem, 'posts' => $posts,
-    'apps' => [], 'pays' => [], 'exps' => [], 'learn' => [], 'notes' => [], 'staff' => [], 'wd' => [], 'tasks' => [], 'tsub' => []];
+    'apps' => [], 'pays' => [], 'exps' => [], 'learn' => [], 'notes' => [], 'staff' => [], 'wd' => [], 'tasks' => [], 'tsub' => [], 'fines' => null, 'finesAll' => new stdClass, 'fpay' => []];
 }
 function taskFor(array $t, string $mid): bool { $to = $t['to'] ?? 'all'; return $to === 'all' || $to === $mid || (is_array($to) && in_array($mid, $to, true)); }
+// task fines: late after due date -> fine (fixed once, or per late day) until proof is submitted (and not sent back) or the task is closed
+function fineStats(): array {
+  $mems = []; foreach (rows('members') as $m) $mems[$m['id']] = $m;
+  $sub = []; foreach (rows('tsub') as $x) if (in_array($x['st'] ?? '', ['a', 'p'], true)) $sub[($x['tk'] ?? '') . '|' . ($x['m'] ?? '')] = $x['dt'] ?? '';
+  $today = date('Y-m-d'); $out = [];
+  foreach ($mems as $id => $m) $out[$id] = ['items' => [], 'total' => 0, 'paid' => 0, 'waived' => 0, 'pend' => 0, 'bal' => 0];
+  foreach (rows('tasks') as $t) {
+    $due = $t['due'] ?? ''; $fa = (float)($t['fa'] ?? 0); if ($due === '' || $fa <= 0) continue;
+    $ids = ($t['to'] ?? 'all') === 'all' ? array_keys($mems) : [$t['to']];
+    foreach ($ids as $mid) { if (!isset($mems[$mid])) continue; $m = $mems[$mid];
+      $jd = $m['jd'] ?? (!empty($m['since']) ? $m['since'] . '-01' : ''); if (($t['to'] ?? 'all') === 'all' && $jd !== '' && $jd > ($t['dt'] ?? '')) continue;
+      $end = $sub[$t['id'] . '|' . $mid] ?? ''; if ($end === '') { $end = $today; if (($t['st'] ?? 'o') === 'c' && !empty($t['cd']) && $t['cd'] < $end) $end = $t['cd']; }
+      $late = (int)floor((strtotime($end) - strtotime($due)) / 86400); if ($late <= 0) continue;
+      $amt = round(($t['ft'] ?? 'day') === 'once' ? $fa : $fa * $late, 2);
+      $out[$mid]['items'][] = ['tk' => $t['id'], 't' => $t['t'] ?? '', 'due' => $due, 'late' => $late, 'amt' => $amt, 'run' => !isset($sub[$t['id'] . '|' . $mid]) && ($t['st'] ?? 'o') !== 'c'];
+      $out[$mid]['total'] += $amt; } }
+  foreach (rows('fpay') as $r) { $mid = $r['m'] ?? ''; if (!isset($out[$mid])) continue; $st = $r['st'] ?? 'p'; $a = (float)($r['a'] ?? 0);
+    if ($st === 'a') $out[$mid][($r['k'] ?? '') === 'waive' ? 'waived' : 'paid'] += $a; elseif ($st === 'p') $out[$mid]['pend'] += $a; }
+  foreach ($out as &$o) { $o['total'] = round($o['total'], 2); $o['bal'] = round($o['total'] - $o['paid'] - $o['waived'] - $o['pend'], 2); } unset($o);
+  return $out;
+}
 
 switch ($a) {
 case 'state': {
@@ -148,7 +169,8 @@ case 'state': {
         $s['notes'] = array_values(array_map(fn($n) => ['id' => $n['id'], 'dt' => $n['dt'] ?? '', 'ts' => $n['ts'] ?? ($n['dt'] ?? ''), 'm' => $n['m'] ?? ''], array_filter(rows('notes'), fn($n) => in_array($m['id'], (array)($n['r'] ?? []), true))));
         $s['nseen'] = $m['nseen'] ?? '';
         $s['tasks'] = array_values(array_map(function ($t) { unset($t['to']); return $t; }, array_filter(rows('tasks'), fn($t) => taskFor($t, $m['id']))));
-        $s['tsub'] = array_values(array_filter(rows('tsub'), fn($x) => ($x['m'] ?? '') === $m['id'])); }
+        $s['tsub'] = array_values(array_filter(rows('tsub'), fn($x) => ($x['m'] ?? '') === $m['id']));
+        $s['fines'] = fineStats()[$m['id']] ?? null; $s['fpay'] = array_values(array_filter(rows('fpay'), fn($x) => ($x['m'] ?? '') === $m['id'])); }
     } else {
       $P = perms();
       if ($u['role'] === 'staff') { $st = doc('staff', $u['ref']); $s['me']['name'] = $st['nm'] ?? $u['login']; } else { $pr = doc('uprof', $u['id']) ?: []; $s['me']['name'] = ($pr['nm'] ?? '') ?: 'Admin'; $s['me']['ph'] = $pr['ph'] ?? ''; }
@@ -161,7 +183,8 @@ case 'state': {
       if (array_intersect($P, ['mems','pays'])) $s['refs'] = refStats();
       if (in_array('pays', $P)) $s['wd'] = rows('wd');
       if (in_array('mship', $P)) $s['refset'] = refSet(cfgAll());
-      if (in_array('tasks', $P)) { $s['tasks'] = rows('tasks'); $s['tsub'] = rows('tsub'); }
+      if (array_intersect($P, ['tasks','fines'])) { $s['tasks'] = rows('tasks'); $s['tsub'] = rows('tsub'); }
+      if (in_array('fines', $P)) { $s['finesAll'] = (object)fineStats(); $s['fpay'] = rows('fpay'); }
       if (in_array('staff', $P)) { $s['staff'] = rows('staff'); foreach ($s['staff'] as &$st) { $usr = q('SELECT login FROM users WHERE ref=?', [$st['id']])->fetch(); $st['login'] = $usr['login'] ?? ''; } unset($st); }
     }
   }
@@ -277,6 +300,15 @@ case 'tasksub': {
   put('tsub', $id, ['id' => $id, 'tk' => $t['id'], 'm' => $m['id'], 'txt' => $txt, 'img' => $img, 'u' => $u, 'st' => 'p', 'ts' => date('Y-m-d H:i:s'), 'dt' => date('Y-m-d'), 'note' => '']);
   out(['ok' => true]);
 }
+case 'finepay': {
+  $m = member(); if (!$m) fail('login', 401);
+  $amt = round((float)($in['a'] ?? 0), 2); $me = str($in['me'] ?? '', 20); $trx = str($in['trx'] ?? '', 40);
+  if ($amt <= 0 || $me === '' || $trx === '') fail('missing');
+  $lk = fopen(sys_get_temp_dir() . '/rightway_fine.lock', 'c'); if ($lk) flock($lk, LOCK_EX);
+  $st = fineStats()[$m['id']] ?? ['bal' => 0]; if ($amt > $st['bal']) fail('fine_over');
+  $id = nid('f'); put('fpay', $id, ['id' => $id, 'm' => $m['id'], 'a' => $amt, 'k' => 'pay', 'me' => $me, 'trx' => $trx, 'st' => 'p', 'dt' => date('Y-m-d')]);
+  out(['ok' => true]);
+}
 case 'myprof': {
   $u = me(); if (!$u || $u['role'] === 'member') fail('login', 401);
   $nm = str($in['nm'] ?? '', 80); $ph = str($in['ph'] ?? '', 20); if ($nm === '') fail('missing');
@@ -341,9 +373,15 @@ case 'put': {
   if ($coll === 'pays' && ($d['p'] ?? 0) === 1 && !isset($d['amt'])) { $pm = doc('members', (string)($d['m'] ?? '')); $pl = cfgAll()['plans'] ?? []; $d['amt'] = (float)($pl[$pm['plan'] ?? 0]['fee'] ?? 0); }
   if ($coll === 'wd') { $old = doc('wd', (string)($d['id'] ?? '')); if (!$old) fail('nf', 404); $d = ['st' => in_array($d['st'] ?? '', ['p','a','r'], true) ? $d['st'] : $old['st']] + $old; }
   if ($coll === 'tsub') { $old = doc('tsub', (string)($d['id'] ?? '')); if (!$old) fail('nf', 404); $d = ['st' => in_array($d['st'] ?? '', ['p','a','r'], true) ? $d['st'] : $old['st'], 'note' => str($d['note'] ?? '', 300)] + $old; }
+  if ($coll === 'fpay') { $old = doc('fpay', (string)($d['id'] ?? ''));
+    if ($old) $d = ['st' => in_array($d['st'] ?? '', ['p','a','r'], true) ? $d['st'] : $old['st']] + $old;
+    else { $mid = (string)($d['m'] ?? ''); if (!doc('members', $mid)) fail('nf', 404); $amt = round((float)($d['a'] ?? 0), 2); if ($amt <= 0) fail('missing');
+      $d = ['id' => '', 'm' => $mid, 'a' => $amt, 'k' => ($d['k'] ?? '') === 'waive' ? 'waive' : 'cash', 'me' => '', 'trx' => '', 'note' => str($d['note'] ?? '', 200), 'st' => 'a', 'dt' => date('Y-m-d')]; } }
   if ($coll === 'tasks') { $old = doc('tasks', (string)($d['id'] ?? ''));
     $to = $d['to'] ?? 'all'; if ($to !== 'all' && !(is_string($to) && doc('members', $to))) fail('nf', 404);
-    $d = ['t' => str($d['t'] ?? '', 150), 'd' => str($d['d'] ?? '', 3000), 'to' => $to, 'due' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($d['due'] ?? '')) ? $d['due'] : '', 'st' => ($d['st'] ?? 'o') === 'c' ? 'c' : 'o', 'dt' => $old['dt'] ?? date('Y-m-d'), 'id' => (string)($d['id'] ?? '')];
+    $d = ['t' => str($d['t'] ?? '', 150), 'd' => str($d['d'] ?? '', 3000), 'to' => $to, 'due' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($d['due'] ?? '')) ? $d['due'] : '', 'st' => ($d['st'] ?? 'o') === 'c' ? 'c' : 'o', 'dt' => $old['dt'] ?? date('Y-m-d'), 'id' => (string)($d['id'] ?? ''),
+      'fa' => max(0, round((float)($d['fa'] ?? 0), 2)), 'ft' => ($d['ft'] ?? 'day') === 'once' ? 'once' : 'day'];
+    $d['cd'] = $d['st'] === 'c' ? (($old && ($old['st'] ?? 'o') === 'c' && !empty($old['cd'])) ? $old['cd'] : date('Y-m-d')) : '';
     if ($d['t'] === '') fail('missing');
     if (!$old) { $d['id'] = nid('k'); $ids = $to === 'all' ? array_column(rows('members'), 'id') : [$to];
       $nidn = nid('n'); put('notes', $nidn, ['id' => $nidn, 'dt' => date('Y-m-d'), 'ts' => date('Y-m-d H:i:s'), 'c' => 'bell', 'to' => $to, 'n' => count($ids), 'r' => array_values($ids), 'm' => "নতুন টাস্ক: {$d['t']}\nNew task: {$d['t']}"]); } }
