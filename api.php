@@ -373,6 +373,15 @@ case 'put': {
   if ($coll === 'pays' && ($d['p'] ?? 0) === 1 && !isset($d['amt'])) { $pm = doc('members', (string)($d['m'] ?? '')); $pl = cfgAll()['plans'] ?? []; $d['amt'] = (float)($pl[$pm['plan'] ?? 0]['fee'] ?? 0); }
   if ($coll === 'wd') { $old = doc('wd', (string)($d['id'] ?? '')); if (!$old) fail('nf', 404); $d = ['st' => in_array($d['st'] ?? '', ['p','a','r'], true) ? $d['st'] : $old['st']] + $old; }
   if ($coll === 'tsub') { $old = doc('tsub', (string)($d['id'] ?? '')); if (!$old) fail('nf', 404); $d = ['st' => in_array($d['st'] ?? '', ['p','a','r'], true) ? $d['st'] : $old['st'], 'note' => str($d['note'] ?? '', 300)] + $old; }
+  if ($coll === 'members' && ($old = doc('members', (string)($d['id'] ?? '')))) {
+    foreach (['nm' => 80, 'ph' => 20, 'biz' => 100, 'd' => 600, 'dg' => 80] as $k => $n) $d[$k] = str($d[$k] ?? ($old[$k] ?? ''), $n);
+    if ($d['nm'] === '' || $d['ph'] === '') fail('missing');
+    $d['em'] = email($d['em'] ?? ''); $d['cat'] = (int)($d['cat'] ?? 0); $d['show'] = (bool)($d['show'] ?? false);
+    if (isset($d['jd']) && $d['jd'] !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$d['jd'])) $d['jd'] = $old['jd'] ?? '';
+    $nl = normphone($d['ph']); if ($nl !== normphone($old['ph'] ?? '')) {
+      if ($nl === '') fail('missing');
+      $tk = q('SELECT ref FROM users WHERE login=?', [$nl])->fetch(); if ($tk && $tk['ref'] !== $old['id']) fail('phone_taken');
+      q('UPDATE users SET login=? WHERE ref=? AND role=?', [$nl, $old['id'], 'member']); } }
   if ($coll === 'fpay') { $old = doc('fpay', (string)($d['id'] ?? ''));
     if ($old) $d = ['st' => in_array($d['st'] ?? '', ['p','a','r'], true) ? $d['st'] : $old['st']] + $old;
     else { $mid = (string)($d['m'] ?? ''); if (!doc('members', $mid)) fail('nf', 404); $amt = round((float)($d['a'] ?? 0), 2); if ($amt <= 0) fail('missing');
