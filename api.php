@@ -377,6 +377,9 @@ case 'put': {
     foreach (['nm' => 80, 'ph' => 20, 'biz' => 100, 'd' => 600, 'dg' => 80] as $k => $n) $d[$k] = str($d[$k] ?? ($old[$k] ?? ''), $n);
     if ($d['nm'] === '' || $d['ph'] === '') fail('missing');
     $d['em'] = email($d['em'] ?? ''); $d['cat'] = (int)($d['cat'] ?? 0); $d['show'] = (bool)($d['show'] ?? false);
+    $d['ref'] = str($d['ref'] ?? ($old['ref'] ?? ''), 40);
+    if ($d['ref'] !== '' && $d['ref'] !== ($old['ref'] ?? '')) { if (!doc('members', $d['ref'])) fail('bad_ref');
+      $up = $d['ref']; for ($i = 0; $i < 200 && $up !== ''; $i++) { if ($up === $old['id']) fail('bad_ref_loop'); $up = (string)((doc('members', $up) ?: [])['ref'] ?? ''); } }
     if (isset($d['jd']) && $d['jd'] !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$d['jd'])) $d['jd'] = $old['jd'] ?? '';
     $nl = normphone($d['ph']); if ($nl !== normphone($old['ph'] ?? '')) {
       if ($nl === '') fail('missing');
